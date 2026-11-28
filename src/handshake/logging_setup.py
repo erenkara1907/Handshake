@@ -10,6 +10,8 @@ OWN_LOGGER_PREFIX = "handshake"
 RATE_LIMIT_STATUS = 429
 RATE_LIMIT_MARKERS = ("RateLimitError", "Rate limit reached", "rate_limit_exceeded")
 MAX_CHAIN_DEPTH = 10
+UNPRINTABLE = "<unprintable>"
+WITHHELD_MESSAGE = "[log message withheld]"
 
 
 def _exception_chain(error: BaseException | None) -> Iterator[BaseException]:
@@ -71,15 +73,46 @@ class SecretRedactionFilter(logging.Filter):
             record.exc_text = trace
 
     def _scrub_fallback(self, record: logging.LogRecord) -> None:
-        # Keep the original args so the handler's own format-error handling applies.
+        # Collapse into one redacted message so the handler can never fail on it
+        # (handleError would print the raw msg/args, and chained tracebacks, to stderr).
         try:
-            record.msg = self._redact(str(record.msg), self._env)
-            if isinstance(record.args, tuple):
-                record.args = tuple(
-                    self._redact(a, self._env) if isinstance(a, str) else a for a in record.args
-                )
-        except Exception:  # noqa: BLE001 - last resort: leave the record untouched
-            return
+            message = self._collapsed_message(record)
+            trace = self._safe_trace(record)
+        except Exception:  # noqa: BLE001 - last resort below
+            message, trace = WITHHELD_MESSAGE, None
+        record.msg, record.args = message, None
+        record.exc_text = trace
+        if trace is None:
+            record.exc_info = None
+
+    def _collapsed_message(self, record: logging.LogRecord) -> str:
+        message = self._render(record.msg)
+        args = record.args
+        if args is None or args == ():
+            return message
+        if isinstance(args, tuple):
+            items = [self._render(arg) for arg in args]
+        elif isinstance(args, Mapping):
+            items = [f"{self._render(k)}={self._render(v)}" for k, v in args.items()]
+        else:
+            items = [self._render(args)]
+        return f"{message} [args: {', '.join(items)}]"
+
+    def _render(self, value: object) -> str:
+        try:
+            text = value if isinstance(value, str) else repr(value)
+        except Exception:  # noqa: BLE001 - user objects may raise anywhere
+            return UNPRINTABLE
+        return self._redact(text, self._env)
+
+    def _safe_trace(self, record: logging.LogRecord) -> str | None:
+        if not (record.exc_info and record.exc_info[0] is not None):
+            return None
+        try:
+            raw = record.exc_text or self._formatter.formatException(record.exc_info)
+            return self._redact(raw, self._env)
+        except Exception:  # noqa: BLE001 - drop the traceback rather than risk a leak
+            return None
 
 
 class _StderrHandler(logging.Handler):
