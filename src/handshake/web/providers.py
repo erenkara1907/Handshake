@@ -1,0 +1,82 @@
+"""Model catalogs from the local Ollama daemon and the Groq API.
+
+Every failure degrades to "unreachable / empty" so the UI can still render; the
+Groq key is only ever sent as a request header and is never part of a result.
+"""
+
+from collections.abc import Mapping
+
+import httpx
+from pydantic import BaseModel, ConfigDict
+
+OLLAMA_TAGS_URL = "http://localhost:11434/api/tags"
+GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
+GROQ_KEY_ENV = "GROQ_API_KEY"
+REQUEST_TIMEOUT_S = 3.0
+NON_CHAT_MARKERS = ("whisper", "orpheus", "prompt-guard", "safeguard", "tts")
+
+
+class OllamaCatalog(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    reachable: bool
+    models: list[str]
+
+
+class GroqCatalog(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    configured: bool
+    models: list[str]
+
+
+class ModelCatalog(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    ollama: OllamaCatalog
+    groq: GroqCatalog
+
+
+async def _get_json(client: httpx.AsyncClient, url: str, headers: Mapping[str, str]) -> object:
+    response = await client.get(url, headers=dict(headers), timeout=REQUEST_TIMEOUT_S)
+    response.raise_for_status()
+    return response.json()
+
+
+def _names(payload: object, list_key: str, field: str) -> list[str]:
+    items = payload.get(list_key) if isinstance(payload, dict) else None
+    if not isinstance(items, list):
+        raise ValueError("unexpected catalog shape")
+    names = [item[field] for item in items if isinstance(item, dict)]
+    if not all(isinstance(name, str) for name in names):
+        raise ValueError("unexpected catalog shape")
+    return sorted(names)
+
+
+def _is_chat_model(model_id: str) -> bool:
+    return not any(marker in model_id for marker in NON_CHAT_MARKERS)
+
+
+async def _ollama(client: httpx.AsyncClient) -> OllamaCatalog:
+    try:
+        payload = await _get_json(client, OLLAMA_TAGS_URL, {})
+        return OllamaCatalog(reachable=True, models=_names(payload, "models", "name"))
+    except (httpx.HTTPError, ValueError, KeyError):
+        return OllamaCatalog(reachable=False, models=[])
+
+
+async def _groq(key: str, client: httpx.AsyncClient) -> GroqCatalog:
+    if not key:
+        return GroqCatalog(configured=False, models=[])
+    try:
+        payload = await _get_json(client, GROQ_MODELS_URL, {"Authorization": f"Bearer {key}"})
+        ids = _names(payload, "data", "id")
+    except (httpx.HTTPError, ValueError, KeyError):
+        return GroqCatalog(configured=True, models=[])
+    return GroqCatalog(configured=True, models=[i for i in ids if _is_chat_model(i)])
+
+
+async def fetch_models(env: Mapping[str, str], client: httpx.AsyncClient) -> ModelCatalog:
+    ollama = await _ollama(client)
+    groq = await _groq(env.get(GROQ_KEY_ENV, ""), client)
+    return ModelCatalog(ollama=ollama, groq=groq)

@@ -1,0 +1,38 @@
+"""FastAPI app factory. Route groups live in `routes_*.py` and are mounted here."""
+
+from collections.abc import Mapping
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from handshake.web.manager import SweepManager
+from handshake.web.routes_read import FetchModels, build_read_router
+from handshake.web.security import install_security
+from handshake.web.store import SweepNotFound, SweepStore
+
+SWEEP_NOT_FOUND = "sweep not found"
+_STATUS_NOT_FOUND = 404
+
+
+def _sweep_not_found(_request: Request, _error: Exception) -> JSONResponse:
+    return JSONResponse({"detail": SWEEP_NOT_FOUND}, status_code=_STATUS_NOT_FOUND)
+
+
+def create_app(
+    *,
+    store: SweepStore,
+    manager: SweepManager,
+    fetch_models: FetchModels,
+    env: Mapping[str, str],
+    port: int,
+    dev_origin: str | None = None,
+    static_dir: Path | None = None,  # accepted for the static-files task; unused here
+) -> FastAPI:
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_exception_handler(SweepNotFound, _sweep_not_found)
+    app.include_router(
+        build_read_router(store=store, manager=manager, fetch_models=fetch_models, env=env)
+    )
+    install_security(app, port=port, dev_origin=dev_origin)
+    return app

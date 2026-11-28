@@ -1,0 +1,100 @@
+import httpx
+
+from handshake.web.providers import fetch_models
+
+KEY = "gsk_TESTSECRET123"
+OLLAMA_URL = "http://localhost:11434/api/tags"
+GROQ_URL = "https://api.groq.com/openai/v1/models"
+
+
+def _client(handler) -> httpx.AsyncClient:
+    return httpx.AsyncClient(transport=httpx.MockTransport(handler))
+
+
+def _json_handler(ollama=None, groq=None, seen=None):
+    def handler(request: httpx.Request) -> httpx.Response:
+        if seen is not None:
+            seen.append(request)
+        url = str(request.url)
+        if url == OLLAMA_URL and ollama is not None:
+            return httpx.Response(200, json=ollama)
+        if url == GROQ_URL and groq is not None:
+            return httpx.Response(200, json=groq)
+        raise httpx.ConnectError("down", request=request)
+
+    return handler
+
+
+async def test_ollama_down_is_reported_not_raised():
+    async with _client(_json_handler()) as client:
+        catalog = await fetch_models({}, client)
+    assert catalog.ollama.reachable is False
+    assert catalog.ollama.models == []
+    assert catalog.groq.configured is False
+
+
+async def test_ollama_models_sorted_and_names_kept_verbatim():
+    payload = {"models": [{"name": "zeta:latest"}, {"name": "alpha:7b"}]}
+    async with _client(_json_handler(ollama=payload)) as client:
+        catalog = await fetch_models({}, client)
+    assert catalog.ollama.reachable is True
+    assert catalog.ollama.models == ["alpha:7b", "zeta:latest"]
+
+
+async def test_groq_models_hidden_without_a_key_and_key_never_in_result():
+    seen: list[httpx.Request] = []
+    groq = {"data": [{"id": "llama-3.3-70b"}]}
+    async with _client(_json_handler(groq=groq, seen=seen)) as client:
+        without = await fetch_models({}, client)
+        with_key = await fetch_models({"GROQ_API_KEY": KEY}, client)
+    assert without.groq.configured is False
+    assert without.groq.models == []
+    assert all(GROQ_URL != str(r.url) for r in seen[:2])
+    assert with_key.groq.configured is True
+    assert with_key.groq.models == ["llama-3.3-70b"]
+    assert KEY not in with_key.model_dump_json()
+    groq_calls = [r for r in seen if str(r.url) == GROQ_URL]
+    assert [r.headers["authorization"] for r in groq_calls] == [f"Bearer {KEY}"]
+
+
+async def test_groq_non_chat_models_are_filtered():
+    ids = ["whisper-large-v3", "orpheus-tts", "llama-guard-prompt-guard-2", "gpt-oss-safeguard"]
+    ids += ["playai-tts", "b-model", "a-model"]
+    groq = {"data": [{"id": i} for i in ids]}
+    async with _client(_json_handler(groq=groq)) as client:
+        catalog = await fetch_models({"GROQ_API_KEY": KEY}, client)
+    assert catalog.groq.models == ["a-model", "b-model"]
+
+
+async def test_bad_shapes_and_statuses_degrade_without_leaking_key():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == OLLAMA_URL:
+            return httpx.Response(200, json={"models": "nope"})
+        return httpx.Response(500, text=f"boom {KEY}")
+
+    async with _client(handler) as client:
+        catalog = await fetch_models({"GROQ_API_KEY": KEY}, client)
+    assert catalog.ollama.reachable is False
+    assert catalog.groq.configured is True
+    assert catalog.groq.models == []
+    assert KEY not in catalog.model_dump_json()
+
+
+async def test_non_json_body_degrades():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html>")
+
+    async with _client(handler) as client:
+        catalog = await fetch_models({"GROQ_API_KEY": KEY}, client)
+    assert catalog.ollama.reachable is False
+    assert catalog.groq.models == []
+
+
+async def test_timeout_degrades():
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=request)
+
+    async with _client(handler) as client:
+        catalog = await fetch_models({"GROQ_API_KEY": KEY}, client)
+    assert catalog.ollama.reachable is False
+    assert catalog.groq.models == []
