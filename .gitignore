@@ -8,3 +8,7 @@ __pycache__/
 .coverage
 runs.jsonl
 .handshake/
+
+# Web front end
+web/node_modules/
+web/dist/
