@@ -10,6 +10,7 @@ from handshake.records import RunRecord, read_records
 from handshake.web.catalog_cache import CatalogCache
 from handshake.web.manager import SweepManager
 from handshake.web.providers import GROQ_KEY_ENV
+from handshake.web.redact import redact_detail
 from handshake.web.results import find_run, run_list, summarize
 from handshake.web.store import SweepStore
 
@@ -66,7 +67,7 @@ def build_read_router(
     @router.get("/sweeps/{sweep_id}")
     def sweep_detail(sweep_id: str) -> dict[str, Any]:
         try:
-            return manager.detail(sweep_id).model_dump(mode="json")
+            return redact_detail(manager.detail(sweep_id), env)
         except ValueError:
             raise HTTPException(_STATUS_SERVER_ERROR, RESULTS_UNREADABLE) from None
 
