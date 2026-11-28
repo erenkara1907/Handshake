@@ -338,3 +338,62 @@ async def test_redact_hook_runs_before_truncation(store: SweepStore, bus: SpyBus
     for text in [e.data["message"] for e in failed] + [n.message for n in notices]:
         assert "Zx9" not in text
         assert text.endswith("[redacted]")
+
+
+def _raising_hook(text: str) -> str:
+    raise ValueError(f"cannot redact: {text} gsk_LEAKEDSECRET99")
+
+
+async def test_raising_hook_degrades_to_withheld_and_sweep_continues(
+    store: SweepStore, bus: SpyBus
+) -> None:
+    async def failing(spec: RunSpec) -> RunRecord:
+        raise RuntimeError("boom gsk_LEAKEDSECRET99")
+
+    manager = SweepManager(store, execute=failing, bus=bus, redact=_raising_hook)
+    meta = await manager.start(CONFIG)
+    await _wait_idle(manager)
+
+    failed = [e for e in bus.events if e.type == "run_failed"]
+    detail = manager.detail(meta.id)
+    assert [e.data["message"] for e in failed] == ["[message withheld]"] * PLANNED
+    assert detail.progress.failed == PLANNED
+    assert store.get(meta.id).status is SweepStatus.STOPPED
+    assert all(n.message == "[message withheld]" for n in detail.notices)
+
+
+async def test_raising_hook_in_crash_path_still_stops_the_sweep(
+    store: SweepStore, bus: SpyBus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def crash(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("engine exploded")
+
+    monkeypatch.setattr("handshake.web.manager.run_all", crash)
+    unhandled: list[dict[str, object]] = []
+    asyncio.get_running_loop().set_exception_handler(lambda _loop, ctx: unhandled.append(ctx))
+    manager = SweepManager(store, execute=_instant, bus=bus, redact=_raising_hook)
+
+    meta = await manager.start(CONFIG)
+    await _wait_idle(manager)
+
+    notices = manager.detail(meta.id).notices
+    assert store.get(meta.id).status is SweepStatus.STOPPED
+    assert [n.message for n in notices] == ["[message withheld]"]
+    assert unhandled == []
+
+
+async def test_raising_hook_log_does_not_contain_the_text(
+    store: SweepStore, bus: SpyBus, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def failing(spec: RunSpec) -> RunRecord:
+        raise RuntimeError("boom gsk_LEAKEDSECRET99")
+
+    manager = SweepManager(store, execute=failing, bus=bus, redact=_raising_hook)
+    with caplog.at_level(logging.ERROR, logger="handshake.web.manager"):
+        await manager.start(CONFIG)
+        await _wait_idle(manager)
+
+    logged = [r for r in caplog.records if "redaction hook failed" in r.getMessage()]
+    assert logged
+    assert "LEAKEDSECRET" not in caplog.text
+    assert "ValueError" in logged[0].getMessage()

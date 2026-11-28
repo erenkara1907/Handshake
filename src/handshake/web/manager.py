@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 BACKOFF_LOGGER = "handshake.backoff"
 MAX_NOTICES = 20
 MAX_MESSAGE_CHARS = 300
+WITHHELD_MESSAGE = "[message withheld]"
 
 NoticeKind = Literal["rate_limit", "run_failed"]
 Execute = Callable[[RunSpec], Awaitable[RunRecord]]
@@ -210,7 +211,13 @@ class SweepManager:
         self._emit_progress(run)
 
     def _safe(self, text: str) -> str:
-        return self._redact(text)[:MAX_MESSAGE_CHARS]
+        try:
+            safe = self._redact(text)
+        except Exception as exc:  # noqa: BLE001 - the hook must never break the sweep loop
+            # Type name only: the hook's own message may echo the unredacted text.
+            logger.error("redaction hook failed: %s", type(exc).__name__)
+            safe = WITHHELD_MESSAGE
+        return safe[:MAX_MESSAGE_CHARS]
 
     def _notice(self, run: _Run, kind: NoticeKind, message: str) -> None:
         at = datetime.now(UTC)
