@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 from handshake.config import ModelConfig
 
@@ -38,7 +38,7 @@ class SweepConfig(BaseModel):
         if len(set(labels)) != len(labels):
             raise ValueError("model labels must be unique")
         for m in self.models:
-            if not MODEL_ID_PATTERN.match(m.model):
+            if not MODEL_ID_PATTERN.fullmatch(m.model):
                 raise ValueError(f"unsafe model id: {m.model!r}")
             if not MIN_OUTPUT_TOKENS <= m.max_output_tokens <= MAX_OUTPUT_TOKENS:
                 raise ValueError(
@@ -59,6 +59,16 @@ class SweepMeta(BaseModel):
     config: SweepConfig
     created_at: datetime
     updated_at: datetime
+
+    @computed_field
+    @property
+    def name(self) -> str | None:
+        return self.config.name
+
+    @computed_field
+    @property
+    def planned(self) -> int:
+        return self.config.planned
 
 
 class Progress(BaseModel):

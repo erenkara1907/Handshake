@@ -68,7 +68,7 @@ def test_get_unknown_raises_sweep_not_found(store):
         store.get("0" * 12)
 
 
-@pytest.mark.parametrize("bad_id", ["../../etc", "a/b", "A" * 12, "", "x" * 200])
+@pytest.mark.parametrize("bad_id", ["../../etc", "a/b", "A" * 12, "", "x" * 200, "abcdef123456\n"])
 @pytest.mark.parametrize("method", ["get", "runs_path", "delete"])
 def test_ids_that_could_escape_the_root_are_rejected(tmp_path, bad_id, method):
     root = tmp_path / "store"

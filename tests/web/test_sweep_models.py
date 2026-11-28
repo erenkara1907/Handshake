@@ -1,8 +1,10 @@
+from datetime import UTC, datetime
+
 import pytest
 from pydantic import ValidationError
 
 from handshake.config import ModelConfig
-from handshake.web.models import SweepConfig
+from handshake.web.models import Progress, SweepConfig, SweepDetail, SweepMeta, SweepStatus
 
 
 def model(name: str, tokens: int = 400, provider: str = "ollama") -> ModelConfig:
@@ -41,7 +43,7 @@ def test_same_model_on_different_providers_is_not_a_duplicate():
     assert config(models=[model("a"), model("a", provider="groq")]).planned == 144
 
 
-@pytest.mark.parametrize("bad", ["a b", "../x", "", "-x", "a" * 101])
+@pytest.mark.parametrize("bad", ["a b", "../x", "", "-x", "a" * 101, "a\n", "abc\n"])
 def test_rejects_unsafe_model_id(bad):
     with pytest.raises(ValidationError):
         config(models=[model(bad)])
@@ -104,3 +106,34 @@ def test_defaults():
 def test_config_is_frozen():
     with pytest.raises(ValidationError):
         config().scenarios = 5
+
+
+def meta(**overrides) -> SweepMeta:
+    now = datetime.now(UTC)
+    base = {
+        "id": "abcdef123456",
+        "status": SweepStatus.STOPPED,
+        "config": config(scenarios=3, repeats=2, name="demo"),
+        "created_at": now,
+        "updated_at": now,
+    }
+    return SweepMeta(**{**base, **overrides})
+
+
+def test_meta_serializes_name_and_planned_at_top_level():
+    dumped = meta().model_dump(mode="json")
+    assert dumped["name"] == "demo"
+    assert dumped["planned"] == 24
+    assert set(dumped) == {"id", "name", "status", "created_at", "updated_at", "config", "planned"}
+
+
+def test_detail_serializes_name_and_planned():
+    detail = SweepDetail(**meta().model_dump(), progress=Progress(done=0, failed=0, planned=24))
+    dumped = detail.model_dump(mode="json")
+    assert (dumped["name"], dumped["planned"]) == ("demo", 24)
+
+
+@pytest.mark.parametrize("bad", ["abcdef123456\n", "A" * 12, "", "../../etc"])
+def test_meta_rejects_bad_ids(bad):
+    with pytest.raises(ValidationError):
+        meta(id=bad)

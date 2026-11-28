@@ -49,7 +49,7 @@ class SweepStore:
             return []
         found: list[SweepMeta] = []
         for entry in self._sweeps.iterdir():
-            if not _ID_RE.match(entry.name):
+            if not _ID_RE.fullmatch(entry.name):
                 continue
             try:
                 found.append(self.get(entry.name))
@@ -86,7 +86,7 @@ class SweepStore:
         return len(running)
 
     def _dir(self, sweep_id: str) -> Path:
-        if not _ID_RE.match(sweep_id):
+        if not _ID_RE.fullmatch(sweep_id):
             raise SweepNotFound(sweep_id)
         return self._sweeps / sweep_id
 
