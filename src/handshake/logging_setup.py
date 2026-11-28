@@ -3,7 +3,9 @@
 import logging
 import sys
 import warnings
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
+
+from handshake.web.redact import redact
 
 ADK_EXPERIMENTAL = r".*\[EXPERIMENTAL\].*"
 OWN_LOGGER_PREFIX = "handshake"
@@ -40,6 +42,23 @@ class RateLimitNoiseFilter(logging.Filter):
         return not any(_is_rate_limit(link) for link in _exception_chain(error))
 
 
+class SecretRedactionFilter(logging.Filter):
+    """Redacts API keys from the message and the traceback text before any handler formats them."""
+
+    def __init__(self, env: Mapping[str, str]) -> None:
+        super().__init__()
+        self._env = env
+        self._formatter = logging.Formatter()
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.msg = redact(record.getMessage(), self._env)
+        record.args = None
+        if record.exc_info and record.exc_info[0] is not None:
+            trace = record.exc_text or self._formatter.formatException(record.exc_info)
+            record.exc_text = redact(trace, self._env)
+        return True
+
+
 class _StderrHandler(logging.Handler):
     """Writes to whatever sys.stderr is at emit time (stays valid under test runners)."""
 
@@ -50,7 +69,7 @@ class _StderrHandler(logging.Handler):
             self.handleError(record)
 
 
-def configure_logging() -> None:
+def configure_logging(redaction_env: Mapping[str, str] | None = None) -> None:
     # ADK flags its A2A client as experimental on every import/use; it is not actionable here.
     warnings.filterwarnings("ignore", message=ADK_EXPERIMENTAL, category=UserWarning)
     root = logging.getLogger()
@@ -59,6 +78,8 @@ def configure_logging() -> None:
     handler = _StderrHandler()
     handler.setFormatter(logging.Formatter("%(message)s"))
     handler.addFilter(RateLimitNoiseFilter())
+    if redaction_env is not None:
+        handler.addFilter(SecretRedactionFilter(redaction_env))
     root.addHandler(handler)
     root.setLevel(logging.WARNING)
     _silence_litellm_banner()

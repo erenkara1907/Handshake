@@ -1,12 +1,15 @@
 import asyncio
 import logging
+import os
 import tempfile
+import threading
 import tomllib
 import webbrowser
 from pathlib import Path
 from typing import Annotated
 
 import typer
+import uvicorn
 from dotenv import find_dotenv, load_dotenv
 from pydantic import ValidationError
 
@@ -18,6 +21,7 @@ from handshake.runner import RunSpec, build_specs, run_all
 from handshake.scenarios import generate_scenarios
 from handshake.site_server import LOCAL_HOST, make_server, prepare_site, summary_json
 from handshake.stats import GroupStats, aggregate
+from handshake.web.app_factory import DEFAULT_STATIC_DIR, build_app, validate_dev_origin
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +31,9 @@ DEFAULT_OUT = Path("runs.jsonl")
 DEFAULT_SCENARIOS = 12
 DEFAULT_REPEATS = 3
 DEFAULT_PORT = 8000
+MIN_PORT = 1
+MAX_PORT = 65535
+BROWSER_DELAY_S = 0.5
 TABLE_HEADER = (
     "model",
     "role",
@@ -164,3 +171,36 @@ def serve(
             typer.echo("stopped")
         finally:
             server.server_close()
+
+
+@app.command()
+def web(
+    port: Annotated[int, typer.Option(min=MIN_PORT, max=MAX_PORT, help="Port to listen on.")] = (
+        DEFAULT_PORT
+    ),
+    data_dir: Annotated[Path, typer.Option(help="Where sweeps are stored.")] = Path(".handshake"),
+    dev_origin: Annotated[
+        str | None, typer.Option(help="Extra allowed origin for the dev server.")
+    ] = None,
+    open_browser: Annotated[
+        bool, typer.Option("--open/--no-open", help="Open the page in a browser.")
+    ] = True,
+) -> None:
+    """Serve the web app and API at http://127.0.0.1:PORT (loopback only; Ctrl-C to stop)."""
+    load_dotenv(find_dotenv(usecwd=True), override=False)
+    configure_logging(os.environ)
+    try:
+        origin = validate_dev_origin(dev_origin) if dev_origin is not None else None
+    except ValueError as error:
+        raise _fail(str(error)) from error
+    web_app = build_app(data_dir, port, origin, DEFAULT_STATIC_DIR)
+    url = f"http://{LOCAL_HOST}:{port}/"
+    typer.echo(f"serving {url}  (Ctrl-C to stop)")
+    opener = threading.Timer(BROWSER_DELAY_S, webbrowser.open, args=(url,))
+    opener.daemon = True
+    if open_browser:
+        opener.start()
+    try:
+        uvicorn.run(web_app, host=LOCAL_HOST, port=port, log_level="warning")
+    finally:
+        opener.cancel()
