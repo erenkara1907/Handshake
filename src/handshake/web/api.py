@@ -1,13 +1,15 @@
 """FastAPI app factory. Route groups live in `routes_*.py` and are mounted here."""
 
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from handshake.web.catalog_cache import CatalogCache
 from handshake.web.manager import SweepManager
-from handshake.web.routes_read import FetchModels, build_read_router
+from handshake.web.providers import ModelCatalog
+from handshake.web.routes_read import build_read_router
 from handshake.web.security import install_security
 from handshake.web.store import SweepNotFound, SweepStore
 
@@ -23,7 +25,7 @@ def create_app(
     *,
     store: SweepStore,
     manager: SweepManager,
-    fetch_models: FetchModels,
+    fetch_models: Callable[[], Awaitable[ModelCatalog]],
     env: Mapping[str, str],
     port: int,
     dev_origin: str | None = None,
@@ -32,7 +34,7 @@ def create_app(
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_exception_handler(SweepNotFound, _sweep_not_found)
     app.include_router(
-        build_read_router(store=store, manager=manager, fetch_models=fetch_models, env=env)
+        build_read_router(store=store, manager=manager, catalog=CatalogCache(fetch_models), env=env)
     )
     install_security(app, port=port, dev_origin=dev_origin)
     return app

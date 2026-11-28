@@ -1,18 +1,19 @@
 """Read-only API routes. Task-specific routers are mounted by `create_app`."""
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Mapping
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
 from handshake.records import RunRecord, read_records
+from handshake.web.catalog_cache import CatalogCache
 from handshake.web.manager import SweepManager
-from handshake.web.providers import GROQ_KEY_ENV, ModelCatalog
+from handshake.web.providers import GROQ_KEY_ENV
 from handshake.web.results import find_run, run_list, summarize
 from handshake.web.store import SweepStore
 
-FetchModels = Callable[[], Awaitable[ModelCatalog]]
+REFRESH_VALUES = ("true", "1")
 UNKNOWN_VERSION = "unknown"
 RUN_NOT_FOUND = "run not found"
 RESULTS_UNREADABLE = "results file is unreadable"
@@ -38,24 +39,25 @@ def build_read_router(
     *,
     store: SweepStore,
     manager: SweepManager,
-    fetch_models: FetchModels,
+    catalog: CatalogCache,
     env: Mapping[str, str],
 ) -> APIRouter:
     router = APIRouter(prefix="/api")
 
     @router.get("/status")
     async def status() -> dict[str, Any]:
-        catalog = await fetch_models()
+        current = await catalog.get()
         return {
             "groq_key_configured": bool(env.get(GROQ_KEY_ENV)),
-            "ollama_reachable": catalog.ollama.reachable,
+            "ollama_reachable": current.ollama.reachable,
             "active_sweep_id": manager.active_id(),
             "version": _package_version(),
         }
 
     @router.get("/models")
-    async def models() -> dict[str, Any]:
-        return (await fetch_models()).model_dump(mode="json")
+    async def models(refresh: str | None = None) -> dict[str, Any]:
+        should_refresh = refresh in REFRESH_VALUES
+        return (await catalog.get(refresh=should_refresh)).model_dump(mode="json")
 
     @router.get("/sweeps")
     def list_sweeps() -> list[dict[str, Any]]:

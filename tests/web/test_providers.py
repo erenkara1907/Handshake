@@ -1,3 +1,5 @@
+import asyncio
+
 import httpx
 
 from handshake.web.providers import fetch_models
@@ -98,3 +100,21 @@ async def test_timeout_degrades():
         catalog = await fetch_models({"GROQ_API_KEY": KEY}, client)
     assert catalog.ollama.reachable is False
     assert catalog.groq.models == []
+
+
+async def test_providers_fetch_concurrently():
+    both_started = asyncio.Event()
+    started: list[str] = []
+
+    class Gate(httpx.AsyncBaseTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            started.append(str(request.url))
+            if len(started) == 2:
+                both_started.set()
+            await asyncio.wait_for(both_started.wait(), 0.05)
+            return httpx.Response(200, json={"models": [], "data": []})
+
+    async with httpx.AsyncClient(transport=Gate()) as client:
+        catalog = await fetch_models({"GROQ_API_KEY": KEY}, client)
+    assert sorted(started) == sorted([GROQ_URL, OLLAMA_URL])
+    assert catalog.ollama.reachable is True

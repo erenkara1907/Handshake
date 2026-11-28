@@ -4,6 +4,7 @@ Every failure degrades to "unreachable / empty" so the UI can still render; the
 Groq key is only ever sent as a request header and is never part of a result.
 """
 
+import asyncio
 from collections.abc import Mapping
 
 import httpx
@@ -77,6 +78,5 @@ async def _groq(key: str, client: httpx.AsyncClient) -> GroqCatalog:
 
 
 async def fetch_models(env: Mapping[str, str], client: httpx.AsyncClient) -> ModelCatalog:
-    ollama = await _ollama(client)
-    groq = await _groq(env.get(GROQ_KEY_ENV, ""), client)
+    ollama, groq = await asyncio.gather(_ollama(client), _groq(env.get(GROQ_KEY_ENV, ""), client))
     return ModelCatalog(ollama=ollama, groq=groq)

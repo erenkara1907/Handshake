@@ -69,8 +69,14 @@ def store(tmp_path: Path) -> SweepStore:
 
 
 @pytest.fixture
-def client(store: SweepStore) -> Iterator[TestClient]:
+def fetches() -> list[int]:
+    return []
+
+
+@pytest.fixture
+def client(store: SweepStore, fetches: list[int]) -> Iterator[TestClient]:
     async def fetch() -> ModelCatalog:
+        fetches.append(1)
         return CATALOG
 
     app = create_app(
@@ -225,3 +231,27 @@ def test_responses_have_no_cors_headers(client: TestClient, sweep_id: str):
 def test_docs_routes_are_disabled(client: TestClient):
     for path in ("/docs", "/redoc", "/openapi.json"):
         assert client.get(path).status_code == 404
+
+
+def test_status_and_models_share_one_fetch_within_ttl(client: TestClient, fetches: list[int]):
+    client.get("/api/status")
+    client.get("/api/models")
+    client.get("/api/status")
+    assert len(fetches) == 1
+
+
+@pytest.mark.parametrize("flag", ["true", "1"])
+def test_models_refresh_forces_a_fetch_and_updates_status(
+    client: TestClient, fetches: list[int], flag: str
+):
+    client.get("/api/status")
+    assert client.get("/api/models", params={"refresh": flag}).status_code == 200
+    assert len(fetches) == 2
+    client.get("/api/status")
+    assert len(fetches) == 2
+
+
+def test_status_never_forces_refresh(client: TestClient, fetches: list[int]):
+    client.get("/api/status")
+    client.get("/api/status", params={"refresh": "true"})
+    assert len(fetches) == 1
