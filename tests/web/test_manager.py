@@ -310,11 +310,9 @@ async def test_subscribe_delegates_to_bus(store: SweepStore, bus: SpyBus) -> Non
     manager = SweepManager(store, execute=engine, bus=bus)
     meta = await manager.start(CONFIG)
     stream = manager.subscribe(meta.id)
-    waiter = asyncio.create_task(anext(stream))
-    await asyncio.sleep(0)
 
     await manager.stop(meta.id)
-    event = await asyncio.wait_for(waiter, timeout=TIMEOUT_S)
+    event = await asyncio.wait_for(anext(stream), timeout=TIMEOUT_S)
 
     assert event.type == "status"
     await stream.aclose()

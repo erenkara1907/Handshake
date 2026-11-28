@@ -1,7 +1,7 @@
 import asyncio
 import logging
 from collections import deque
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -9,7 +9,7 @@ from handshake.execute import execute_run
 from handshake.records import RunRecord, read_records
 from handshake.runner import RunSpec, build_specs, run_all
 from handshake.scenarios import generate_scenarios
-from handshake.web.events import Event, EventBus, NoticeLogHandler
+from handshake.web.events import Event, EventBus, NoticeLogHandler, Subscription
 from handshake.web.models import (
     Notice,
     Progress,
@@ -76,7 +76,7 @@ class SweepManager:
     def active_id(self) -> str | None:
         return self._active.sweep_id if self._active else None
 
-    def subscribe(self, sweep_id: str) -> AsyncIterator[Event]:
+    def subscribe(self, sweep_id: str) -> Subscription:
         return self._bus.subscribe(sweep_id)
 
     async def start(self, config: SweepConfig) -> SweepMeta:

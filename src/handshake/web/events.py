@@ -1,7 +1,7 @@
 import asyncio
 import logging
-from collections.abc import AsyncIterator, Callable
-from typing import Any
+from collections.abc import Callable
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict
 
@@ -13,6 +13,44 @@ class Event(BaseModel):
 
     type: str
     data: dict[str, Any]
+
+
+_CLOSED = Event(type="__closed__", data={})
+
+
+class Subscription:
+    """Registered from construction; `aclose` (or `async with`) unregisters it."""
+
+    def __init__(self, queue: asyncio.Queue[Event], unregister: Callable[[], None]) -> None:
+        self._queue = queue
+        self._unregister = unregister
+        self._is_closed = False
+
+    def __aiter__(self) -> Self:
+        return self
+
+    async def __anext__(self) -> Event:
+        if self._is_closed:
+            raise StopAsyncIteration
+        event = await self._queue.get()
+        if event is _CLOSED:
+            raise StopAsyncIteration
+        return event
+
+    async def aclose(self) -> None:
+        if self._is_closed:
+            return
+        self._is_closed = True
+        self._unregister()
+        while not self._queue.empty():
+            self._queue.get_nowait()
+        self._queue.put_nowait(_CLOSED)
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *exc_info: object) -> None:
+        await self.aclose()
 
 
 class EventBus:
@@ -27,17 +65,16 @@ class EventBus:
                 queue.get_nowait()
             queue.put_nowait(event)
 
-    async def subscribe(self, sweep_id: str) -> AsyncIterator[Event]:
+    def subscribe(self, sweep_id: str) -> Subscription:
         queue: asyncio.Queue[Event] = asyncio.Queue(maxsize=QUEUE_BOUND)
         self._queues.setdefault(sweep_id, set()).add(queue)
-        try:
-            while True:
-                yield await queue.get()
-        finally:
-            subscribers = self._queues[sweep_id]
-            subscribers.discard(queue)
-            if not subscribers:
-                del self._queues[sweep_id]
+        return Subscription(queue, lambda: self._unregister(sweep_id, queue))
+
+    def _unregister(self, sweep_id: str, queue: asyncio.Queue[Event]) -> None:
+        subscribers = self._queues[sweep_id]
+        subscribers.discard(queue)
+        if not subscribers:
+            del self._queues[sweep_id]
 
     def subscriber_count(self, sweep_id: str) -> int:
         return len(self._queues.get(sweep_id, ()))
