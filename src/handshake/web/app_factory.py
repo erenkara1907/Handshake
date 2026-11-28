@@ -18,6 +18,7 @@ from handshake.web.redact import redact
 from handshake.web.store import SweepStore
 
 CLIENT_TIMEOUT_S = 3.0
+DATA_DIR_MODE = 0o700
 DEFAULT_STATIC_DIR = Path(__file__).resolve().parents[3] / "web" / "dist"
 _DEV_ORIGIN_SCHEMES = ("http", "https")
 
@@ -50,7 +51,7 @@ def build_app(
     env: Mapping[str, str] | None = None,
 ) -> FastAPI:
     environment = env if env is not None else os.environ
-    data_dir.mkdir(parents=True, exist_ok=True)
+    data_dir.mkdir(mode=DATA_DIR_MODE, parents=True, exist_ok=True)
     store = SweepStore(data_dir)
     manager = SweepManager(
         store,
@@ -70,9 +71,11 @@ def build_app(
         try:
             yield
         finally:
-            await manager.aclose()
-            await client.aclose()
-            clients.clear()
+            try:
+                await manager.aclose()
+            finally:
+                await client.aclose()
+                clients.clear()
 
     return create_app(
         store=store,

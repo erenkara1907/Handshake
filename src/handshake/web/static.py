@@ -19,12 +19,17 @@ def _inside(root: Path, candidate: Path) -> bool:
     return candidate == root or root in candidate.parents
 
 
+def _is_hidden(root: Path, target: Path) -> bool:
+    return any(part.startswith(".") for part in target.relative_to(root).parts)
+
+
 def _resolve_file(root: Path, request_path: str) -> Path | None:
     try:
         target = (root / request_path).resolve()
+        is_servable = _inside(root, target) and not _is_hidden(root, target) and target.is_file()
     except (OSError, ValueError):
         return None
-    return target if _inside(root, target) and target.is_file() else None
+    return target if is_servable else None
 
 
 def install_static(app: FastAPI, static_dir: Path | None) -> None:

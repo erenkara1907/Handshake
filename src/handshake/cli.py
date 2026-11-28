@@ -201,6 +201,6 @@ def web(
     if open_browser:
         opener.start()
     try:
-        uvicorn.run(web_app, host=LOCAL_HOST, port=port, log_level="warning")
+        uvicorn.run(web_app, host=LOCAL_HOST, port=port, log_level="warning", log_config=None)
     finally:
         opener.cancel()

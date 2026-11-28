@@ -1,4 +1,5 @@
 import json
+import stat
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -212,3 +213,59 @@ def test_invalid_dev_origin_is_rejected(origin: str) -> None:
 
 def test_valid_dev_origin_is_accepted() -> None:
     assert app_factory.validate_dev_origin("http://localhost:5173") == "http://localhost:5173"
+
+
+@pytest.mark.parametrize(
+    "path", ["/.env", "/%2eenv", "/.git/config", "/sub/.secret", "/.well-known/x"]
+)
+def test_dotfiles_in_static_dir_are_not_served(tmp_path: Path, static_dir: Path, path: str) -> None:
+    (static_dir / ".env").write_text(f"GROQ_API_KEY={SECRET}")
+    (static_dir / ".git").mkdir()
+    (static_dir / ".git" / "config").write_text(SECRET)
+    (static_dir / "sub").mkdir()
+    (static_dir / "sub" / ".secret").write_text(SECRET)
+    (static_dir / ".well-known").mkdir()
+    (static_dir / ".well-known" / "x").write_text(SECRET)
+
+    with _client(tmp_path, static_dir) as client:
+        response = client.get(path)
+
+    assert response.text == INDEX
+
+
+def test_dots_inside_names_and_directories_are_unaffected(tmp_path: Path, static_dir: Path) -> None:
+    (static_dir / "a.b.js").write_text("x=1")
+
+    with _client(tmp_path, static_dir) as client:
+        assert client.get("/a.b.js").text == "x=1"
+        assert client.get("/assets/").text == INDEX
+        assert client.get("/assets/app.js").text == "console.log(1)"
+
+
+def test_overlong_path_falls_back_to_index(tmp_path: Path, static_dir: Path) -> None:
+    with _client(tmp_path, static_dir) as client:
+        response = client.get("/" + "a" * 5000)
+
+    assert response.status_code == 200
+    assert response.text == INDEX
+
+
+def test_client_is_closed_even_if_manager_close_raises(
+    tmp_path: Path, spy_client: list[_SpyClient], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def boom(_self: object) -> None:
+        raise RuntimeError("close failed")
+
+    monkeypatch.setattr(app_factory.SweepManager, "aclose", boom)
+    app = build_app(tmp_path / "data", PORT, execute=_never, env=ENV)
+    with pytest.raises(RuntimeError, match="close failed"), TestClient(app, base_url=BASE):
+        pass
+
+    assert spy_client[0].is_closed
+
+
+def test_data_dir_is_created_private(tmp_path: Path) -> None:
+    with _client(tmp_path, None):
+        pass
+
+    assert stat.S_IMODE((tmp_path / "data").stat().st_mode) == 0o700

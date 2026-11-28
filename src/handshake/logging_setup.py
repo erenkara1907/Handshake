@@ -5,8 +5,6 @@ import sys
 import warnings
 from collections.abc import Iterator, Mapping
 
-from handshake.web.redact import redact
-
 ADK_EXPERIMENTAL = r".*\[EXPERIMENTAL\].*"
 OWN_LOGGER_PREFIX = "handshake"
 RATE_LIMIT_STATUS = 429
@@ -47,16 +45,41 @@ class SecretRedactionFilter(logging.Filter):
 
     def __init__(self, env: Mapping[str, str]) -> None:
         super().__init__()
+        # Lazy: the pure engine must not import the web package at module load.
+        from handshake.web.redact import redact
+
+        self._redact = redact
         self._env = env
         self._formatter = logging.Formatter()
 
     def filter(self, record: logging.LogRecord) -> bool:
-        record.msg = redact(record.getMessage(), self._env)
-        record.args = None
-        if record.exc_info and record.exc_info[0] is not None:
-            trace = record.exc_text or self._formatter.formatException(record.exc_info)
-            record.exc_text = redact(trace, self._env)
+        # Must never raise: Handler.handle does not guard filters with handleError.
+        try:
+            self._scrub(record)
+        except Exception:  # noqa: BLE001 - logging must not crash its caller
+            self._scrub_fallback(record)
         return True
+
+    def _scrub(self, record: logging.LogRecord) -> None:
+        message = self._redact(record.getMessage(), self._env)
+        trace = None
+        if record.exc_info and record.exc_info[0] is not None:
+            raw = record.exc_text or self._formatter.formatException(record.exc_info)
+            trace = self._redact(raw, self._env)
+        record.msg, record.args = message, None
+        if trace is not None:
+            record.exc_text = trace
+
+    def _scrub_fallback(self, record: logging.LogRecord) -> None:
+        # Keep the original args so the handler's own format-error handling applies.
+        try:
+            record.msg = self._redact(str(record.msg), self._env)
+            if isinstance(record.args, tuple):
+                record.args = tuple(
+                    self._redact(a, self._env) if isinstance(a, str) else a for a in record.args
+                )
+        except Exception:  # noqa: BLE001 - last resort: leave the record untouched
+            return
 
 
 class _StderrHandler(logging.Handler):
