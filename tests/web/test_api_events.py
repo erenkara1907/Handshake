@@ -215,3 +215,67 @@ async def test_live_failure_and_notice_events_are_redacted(
     assert "event: run_failed" in joined and "event: notice" in joined
     assert "[redacted]" in joined
     assert SECRET not in joined
+
+
+async def test_early_disconnect_before_body_closes_subscription(
+    manager: SweepManager, bus: Any, make_app: Callable[..., Any]
+) -> None:
+    sweep_id = await _started(manager)
+    app = make_app(manager)
+    path = f"/api/sweeps/{sweep_id}/events"
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "GET",
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode(),
+        "query_string": b"",
+        "root_path": "",
+        "headers": [(b"host", f"127.0.0.1:{PORT}".encode())],
+        "server": ("127.0.0.1", PORT),
+        "client": ("127.0.0.1", 50000),
+    }
+
+    async def receive() -> dict[str, Any]:
+        await asyncio.sleep(0)
+        return {"type": "http.disconnect"}
+
+    async def send(_message: dict[str, Any]) -> None:
+        await asyncio.sleep(0)
+
+    await asyncio.wait_for(app(scope, receive, send), TIMEOUT_S)
+
+    assert bus.subscriber_count(sweep_id) == 0
+
+
+async def test_events_frames_are_valid_sse(
+    manager: SweepManager, bus: Any, make_app: Callable[..., Any]
+) -> None:
+    sweep_id = await _started(manager)
+    sse = SseClient(make_app(manager, keepalive_s=0.01), f"/api/sweeps/{sweep_id}/events")
+    await sse.start_message()
+    await sse.frame()
+    nasty = "line1\nline2\u2028end\nevent: injected"
+    bus.publish(sweep_id, Event(type="progress", data={"text": nasty}))
+    frames = []
+    while len(frames) < 12:
+        frames.append(await sse.frame())
+        if any(f.startswith("event: progress") and "line1" in f for f in frames):
+            break
+    keepalive = await sse.frame()
+    while keepalive.startswith("event:"):
+        keepalive = await sse.frame()
+    sse.disconnect()
+    await sse.finished()
+
+    event_frames = [f for f in frames if not f.startswith(":")]
+    assert keepalive == ": keep-alive"
+    for raw in event_frames:
+        assert len(raw.split("\n")) == 2  # exactly one event line and one data line
+        _parse(raw)
+    carrying = next(f for f in event_frames if "line1" in f)
+    assert json.loads(carrying.split("data: ", 1)[1])["text"] == nasty
+    assert "event: injected" not in carrying.split("\n")[0]
+    assert all(not f.startswith("event: injected") for f in frames)

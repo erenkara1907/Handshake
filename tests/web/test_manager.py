@@ -317,3 +317,24 @@ async def test_subscribe_delegates_to_bus(store: SweepStore, bus: SpyBus) -> Non
     assert event.type == "status"
     await stream.aclose()
     await manager.aclose()
+
+
+async def test_redact_hook_runs_before_truncation(store: SweepStore, bus: SpyBus) -> None:
+    secret = "Zx9!q.w*e+r(t)y[u]i{o}p$"
+    message = "x" * 277 + " " + secret
+
+    async def failing(spec: RunSpec) -> RunRecord:
+        raise RuntimeError(message)
+
+    manager = SweepManager(
+        store, execute=failing, bus=bus, redact=lambda text: text.replace(secret, "[redacted]")
+    )
+    meta = await manager.start(CONFIG)
+    await _wait_idle(manager)
+
+    failed = [e for e in bus.events if e.type == "run_failed"]
+    notices = manager.detail(meta.id).notices
+    assert failed and notices
+    for text in [e.data["message"] for e in failed] + [n.message for n in notices]:
+        assert "Zx9" not in text
+        assert text.endswith("[redacted]")

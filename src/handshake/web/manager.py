@@ -58,14 +58,24 @@ class _Run:
         return Progress(done=self.done, failed=self.failed, planned=self.planned)
 
 
+def _identity(text: str) -> str:
+    return text
+
+
 def _label(spec: RunSpec) -> str:
     return f"{spec.scenario.id}: {spec.buyer_model.label} vs {spec.seller_model.label}"
 
 
 class SweepManager:
     def __init__(
-        self, store: SweepStore, execute: Execute = execute_run, bus: EventBus | None = None
+        self,
+        store: SweepStore,
+        execute: Execute = execute_run,
+        bus: EventBus | None = None,
+        *,
+        redact: Callable[[str], str] | None = None,
     ) -> None:
+        self._redact = redact if redact is not None else _identity
         self._store = store
         self._execute = execute
         self._bus = bus if bus is not None else EventBus()
@@ -170,7 +180,7 @@ class SweepManager:
             self._set_status(run.sweep_id, finished)
         except Exception as error:
             logger.exception("sweep %s crashed", run.sweep_id)
-            self._notice(run, "run_failed", f"sweep crashed: {error}"[:MAX_MESSAGE_CHARS])
+            self._notice(run, "run_failed", self._safe(f"sweep crashed: {error}"))
             self._set_status(run.sweep_id, SweepStatus.STOPPED)
         finally:
             backoff_logger.removeHandler(handler)
@@ -193,11 +203,14 @@ class SweepManager:
         return execute
 
     def _on_failure(self, run: _Run, spec: RunSpec, error: Exception) -> None:
-        message = str(error)[:MAX_MESSAGE_CHARS]
+        message = self._safe(str(error))
         run.failed += 1
         run.notices.append(Notice(at=datetime.now(UTC), kind="run_failed", message=message))
         self._emit(run, "run_failed", {"run_id": spec.run_id, "message": message})
         self._emit_progress(run)
+
+    def _safe(self, text: str) -> str:
+        return self._redact(text)[:MAX_MESSAGE_CHARS]
 
     def _notice(self, run: _Run, kind: NoticeKind, message: str) -> None:
         at = datetime.now(UTC)

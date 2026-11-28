@@ -10,7 +10,6 @@ from handshake.web.models import SweepDetail
 REDACTED = "[redacted]"
 MIN_SECRET_CHARS = 8
 SECRET_NAME_HINTS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
-_REDACTED_EVENTS = frozenset({"run_failed", "notice"})
 _KEY_SHAPES = re.compile(r"gsk_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9_-]{8,}")
 
 
@@ -32,15 +31,19 @@ def redact(text: str, env: Mapping[str, str]) -> str:
     return _KEY_SHAPES.sub(REDACTED, cleaned)
 
 
+def _redact_value(value: Any, env: Mapping[str, str]) -> Any:
+    if isinstance(value, str):
+        return redact(value, env)
+    if isinstance(value, dict):
+        return {key: _redact_value(item, env) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_redact_value(item, env) for item in value]
+    return value
+
+
 def redact_detail(detail: SweepDetail, env: Mapping[str, str]) -> dict[str, Any]:
-    payload = detail.model_dump(mode="json")
-    for notice in payload["notices"]:
-        notice["message"] = redact(notice["message"], env)
-    return payload
+    return _redact_value(detail.model_dump(mode="json"), env)
 
 
 def redact_event(event: Event, env: Mapping[str, str]) -> Event:
-    message = event.data.get("message")
-    if event.type not in _REDACTED_EVENTS or not isinstance(message, str):
-        return event
-    return event.model_copy(update={"data": {**event.data, "message": redact(message, env)}})
+    return event.model_copy(update={"data": _redact_value(event.data, env)})

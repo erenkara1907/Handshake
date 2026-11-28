@@ -37,3 +37,14 @@ def test_odd_input_never_raises() -> None:
 
     assert redact("", env) == ""
     assert redact(None, env) == "None"  # type: ignore[arg-type]
+
+
+def test_event_redaction_is_deny_by_default_for_nested_values() -> None:
+    from handshake.web.events import Event
+    from handshake.web.redact import redact_event
+
+    event = Event(type="brand_new", data={"a": {"b": [f"x {KEY}", 3]}, "c": f"{KEY}"})
+
+    safe = redact_event(event, {})
+
+    assert safe.data == {"a": {"b": ["x [redacted]", 3]}, "c": "[redacted]"}

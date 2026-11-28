@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
 
 from handshake.web.events import Event, Subscription
 from handshake.web.manager import SweepManager
@@ -80,6 +81,12 @@ def build_events_router(
             await sub.aclose()
             raise
         body = _stream(request, sub, snapshot, env, keepalive_s)
-        return StreamingResponse(body, media_type="text/event-stream", headers=_SSE_HEADERS)
+        # The background task closes the subscription even if the body never starts.
+        return StreamingResponse(
+            body,
+            media_type="text/event-stream",
+            headers=_SSE_HEADERS,
+            background=BackgroundTask(sub.aclose),
+        )
 
     return router

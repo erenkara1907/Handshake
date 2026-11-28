@@ -188,3 +188,27 @@ async def test_failure_message_never_leaks_the_key(
     assert events
     assert "[redacted]" in detail.text
     assert SECRET not in detail.text
+
+
+async def test_secret_straddling_truncation_boundary_is_fully_removed(
+    store: SweepStore, bus: Any, make_app: Callable[..., Any], idle: Any
+) -> None:
+    from handshake.web.redact import redact
+
+    secret = "Zx9!q.w*e+r(t)y[u]i{o}p$"
+    env = {"OTHER_SECRET": secret}
+
+    async def failing(spec: RunSpec) -> RunRecord:
+        raise RuntimeError("x" * 277 + " " + secret)
+
+    manager = SweepManager(store, failing, bus, redact=lambda t: redact(t, env))
+    transport = httpx.ASGITransport(app=make_app(manager, env=env))
+    async with httpx.AsyncClient(transport=transport, base_url=ORIGIN) as http:
+        sweep_id = (await _start(http)).json()["id"]
+        await idle(manager)
+        detail = (await http.get(f"/api/sweeps/{sweep_id}")).text
+
+    texts = [detail] + [json.dumps(e.data) for e in bus.events]
+    for text in texts:
+        for i in range(len(secret) - 3):
+            assert secret[i : i + 4] not in text
