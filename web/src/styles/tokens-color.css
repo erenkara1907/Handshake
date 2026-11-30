@@ -50,6 +50,7 @@
   --shadow-rgb: 21 32 58;
   --shadow-alpha-near: 0.08;
   --shadow-alpha-far: 0.1;
+  --color-scrim: rgb(var(--shadow-rgb) / 0.55);
 }
 
 @media (prefers-color-scheme: dark) {

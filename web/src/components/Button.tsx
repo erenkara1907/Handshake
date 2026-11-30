@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, MouseEvent } from 'react'
+import type { ButtonHTMLAttributes, MouseEvent, Ref } from 'react'
 import { buttonClass, type ButtonSize, type ButtonVariant } from './buttonClass'
 import './Button.css'
 
@@ -9,6 +9,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   isLoading?: boolean
   /** Text shown while loading, e.g. "Starting". Defaults to the children. */
   loadingLabel?: string
+  ref?: Ref<HTMLButtonElement>
 }
 
 /**

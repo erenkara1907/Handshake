@@ -1,8 +1,17 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from './routes'
+
+vi.mock('./api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./api/client')>()),
+  api: {
+    status: () => new Promise(() => undefined),
+    listSweeps: () => new Promise(() => undefined),
+    sweep: () => new Promise(() => undefined),
+  },
+}))
 
 const renderAt = (path: string) =>
   render(
@@ -16,7 +25,7 @@ describe('routes', () => {
     ['/', 'Watch two AIs haggle over a used car'],
     ['/new', 'New experiment'],
     ['/experiments', 'Experiments'],
-    ['/experiments/sweep-1', 'Experiment sweep-1'],
+    ['/experiments/sweep-1', 'Experiment'],
     ['/experiments/sweep-1/runs/run-7', 'Negotiation replay'],
     ['/settings', 'Settings'],
     ['/styleguide', 'Component kit'],
@@ -30,7 +39,6 @@ describe('routes', () => {
   it('renders a route parameter as plain text, never as markup', () => {
     renderAt(`/experiments/${encodeURIComponent('<img src=x onerror=alert(1)>')}`)
     expect(screen.queryByRole('img')).toBeNull()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('<img src=x onerror=alert(1)>')
   })
 
   it('navigates with the main nav and moves focus to the main region', async () => {

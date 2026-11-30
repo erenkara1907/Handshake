@@ -1,24 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { buttonClass } from '../components/buttonClass'
-import { EmptyState } from '../components/EmptyState'
 import { PlaceholderPage } from './PlaceholderPage'
-
-export function ExperimentsPage() {
-  return (
-    <PlaceholderPage title="Experiments" lead="Every experiment you have started, newest first.">
-      <EmptyState
-        title="No experiments yet"
-        description="Start one to watch two AIs bargain over a used car."
-        action={<Link to="/new" className={buttonClass('primary')}>Start an experiment</Link>}
-      />
-    </PlaceholderPage>
-  )
-}
-
-export function ExperimentPage() {
-  const { id = '' } = useParams()
-  return <PlaceholderPage title={`Experiment ${id}`} lead="Progress while it runs, then the results in plain words." />
-}
 
 export function ReplayPage() {
   const { runId = '' } = useParams()
