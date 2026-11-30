@@ -19,6 +19,7 @@ const PAIRS: ReadonlyArray<readonly [fg: string, bg: string, min: number]> = [
   ['color-accent-ink', 'color-accent-hover', TEXT],
   ['color-accent', 'color-accent-soft', TEXT],
   ['color-ink', 'color-accent-soft', TEXT],
+  ['color-muted', 'color-accent-soft', TEXT],
   ['color-ink', 'color-mark', TEXT],
   ['color-good', 'color-surface-raised', TEXT],
   ['color-good', 'color-good-soft', TEXT],

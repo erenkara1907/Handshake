@@ -18,39 +18,51 @@ const NETWORK_MESSAGE = 'Could not reach the Handshake server. Check that it is 
 const UNEXPECTED_MESSAGE = 'The server sent a reply this page could not read.'
 const FAILED_MESSAGE = 'The request failed.'
 
+/** One FastAPI validation item: `field` is the dotted path without "body" ('' for the whole body). */
+export interface FieldError {
+  field: string
+  message: string
+}
+
 export class ApiError extends Error {
   readonly status: number
+  readonly fields: readonly FieldError[]
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, fields: readonly FieldError[] = []) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.fields = fields
   }
 }
 
 type FetchImpl = typeof fetch
 
-function validationMessage(items: unknown[]): string {
-  const parts = items.map((item) => {
-    if (typeof item !== 'object' || item === null) return String(item)
+function fieldErrors(items: unknown[]): FieldError[] {
+  return items.map((item) => {
+    if (typeof item !== 'object' || item === null) return { field: '', message: String(item) }
     const { loc, msg } = item as { loc?: unknown; msg?: unknown }
     const field = Array.isArray(loc) ? loc.filter((p) => p !== 'body').join('.') : ''
-    const text = typeof msg === 'string' ? msg : FAILED_MESSAGE
-    return field ? `${field}: ${text}` : text
+    return { field, message: typeof msg === 'string' ? msg : FAILED_MESSAGE }
   })
-  return parts.join('; ')
 }
 
-async function errorMessage(response: Response): Promise<string> {
+const joinFields = (fields: readonly FieldError[]) =>
+  fields.map(({ field, message }) => (field ? `${field}: ${message}` : message)).join('; ')
+
+async function toApiError(response: Response): Promise<ApiError> {
   try {
     const body: unknown = await response.json()
     const detail = typeof body === 'object' && body !== null ? (body as { detail?: unknown }).detail : null
-    if (typeof detail === 'string' && detail !== '') return detail
-    if (Array.isArray(detail) && detail.length > 0) return validationMessage(detail)
+    if (typeof detail === 'string' && detail !== '') return new ApiError(response.status, detail)
+    if (Array.isArray(detail) && detail.length > 0) {
+      const fields = fieldErrors(detail)
+      return new ApiError(response.status, joinFields(fields), fields)
+    }
   } catch {
     // Not JSON: the generic message below names the status instead.
   }
-  return `${FAILED_MESSAGE} (status ${response.status})`
+  return new ApiError(response.status, `${FAILED_MESSAGE} (status ${response.status})`)
 }
 
 function writeInit(method: 'POST' | 'DELETE', body?: unknown): RequestInit {
@@ -78,7 +90,7 @@ export function createApi(fetchImpl: FetchImpl = (...args) => fetch(...args)) {
     } catch {
       throw new ApiError(NETWORK_ERROR_STATUS, NETWORK_MESSAGE)
     }
-    if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
+    if (!response.ok) throw await toApiError(response)
     return response
   }
 

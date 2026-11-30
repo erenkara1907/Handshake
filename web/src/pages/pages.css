@@ -86,3 +86,55 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.page__meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* Home */
+.home-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.sweep-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-thin) solid var(--color-line);
+}
+
+.sweep-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-thin) solid var(--color-line);
+}
+
+.sweep-row__main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+.sweep-row__link {
+  font-weight: var(--weight-semibold);
+}
+
+.sweep-row__meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* Inside the half-width start card the steps stack, at every width. */
+.home-start .steps {
+  grid-template-columns: minmax(0, 1fr);
+}

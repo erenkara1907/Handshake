@@ -115,6 +115,25 @@ describe('errors', () => {
     expect(error.message).toContain('at most 50')
   })
 
+  it('keeps FastAPI validation errors as fields', async () => {
+    const detail = [
+      { loc: ['body', 'scenarios'], msg: 'Input should be at most 50' },
+      { loc: ['body'], msg: 'Value error, model labels must be unique' },
+    ]
+    const { api } = setup(jsonResponse({ detail }, 422))
+    const error = (await api.startSweep({ models: [] }).catch((e: unknown) => e)) as ApiError
+    expect(error.fields).toEqual([
+      { field: 'scenarios', message: 'Input should be at most 50' },
+      { field: '', message: 'Value error, model labels must be unique' },
+    ])
+  })
+
+  it('has no fields when the detail is a plain string', async () => {
+    const { api } = setup(jsonResponse({ detail: 'a sweep is already running' }, 409))
+    const error = (await api.startSweep({ models: [] }).catch((e: unknown) => e)) as ApiError
+    expect(error.fields).toEqual([])
+  })
+
   it('falls back to a generic message when the body has no detail', async () => {
     const { api } = setup(new Response('<html>oops</html>', { status: 500 }))
     const error = (await api.status().catch((e: unknown) => e)) as ApiError

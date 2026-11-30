@@ -3,15 +3,6 @@ import { buttonClass } from '../components/buttonClass'
 import { EmptyState } from '../components/EmptyState'
 import { PlaceholderPage } from './PlaceholderPage'
 
-export function NewExperimentPage() {
-  return (
-    <PlaceholderPage
-      title="New experiment"
-      lead="Pick the AIs, choose how many negotiations to run, check the plan, then start."
-    />
-  )
-}
-
 export function ExperimentsPage() {
   return (
     <PlaceholderPage title="Experiments" lead="Every experiment you have started, newest first.">
@@ -35,15 +26,6 @@ export function ReplayPage() {
     <PlaceholderPage
       title="Negotiation replay"
       lead={<>Step through negotiation <span className="text-wrap-anywhere">{runId}</span> offer by offer.</>}
-    />
-  )
-}
-
-export function SettingsPage() {
-  return (
-    <PlaceholderPage
-      title="Settings"
-      lead="Check that Handshake can reach the AI providers, and how to fix it when it cannot."
     />
   )
 }
