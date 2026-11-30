@@ -49,6 +49,37 @@ export function providerGroups(status: ApiStatus, catalog: ModelCatalog): readon
   return [ollamaGroup(catalog), groqGroup(status, catalog)]
 }
 
+const FAMILY_NAMES: Readonly<Record<string, string>> = {
+  llama: 'Llama', qwen: 'Qwen', gemma: 'Gemma', mistral: 'Mistral', phi: 'Phi',
+  deepseek: 'DeepSeek', kimi: 'Kimi', gpt: 'GPT', oss: 'OSS',
+}
+const SIZE_TAG = /^\d+(\.\d+)?[bm]$/i
+const FAMILY_WITH_VERSION = /^([a-z]+)(\d[\d.]*)$/i
+const IGNORED_TAG = 'latest'
+
+function wordName(word: string): string {
+  if (SIZE_TAG.test(word)) return word.toUpperCase()
+  const known = FAMILY_NAMES[word.toLowerCase()]
+  if (known) return known
+  const versioned = FAMILY_WITH_VERSION.exec(word)
+  if (versioned?.[1] && versioned[2] && FAMILY_NAMES[versioned[1].toLowerCase()]) {
+    return `${FAMILY_NAMES[versioned[1].toLowerCase()]} ${versioned[2]}`
+  }
+  return word.charAt(0).toUpperCase() + word.slice(1)
+}
+
+/** "llama3.2:3b" -> "Llama 3.2 (3B)", "openai/gpt-oss-20b" -> "GPT OSS 20B". Falls back to the id. */
+export function friendlyModelName(model: string): string {
+  const { name } = modelParts(model)
+  const colon = name.indexOf(':')
+  const base = colon < 0 ? name : name.slice(0, colon)
+  const tag = colon < 0 ? '' : name.slice(colon + 1)
+  const words = base.split('-').filter((w) => w !== '').map(wordName)
+  if (words.length === 0) return model
+  const suffix = tag === '' || tag === IGNORED_TAG ? '' : ` (${SIZE_TAG.test(tag) ? tag.toUpperCase() : tag})`
+  return `${words.join(' ')}${suffix}`
+}
+
 /** "openai/gpt-oss-20b" -> name "gpt-oss-20b", maker "openai". */
 export function modelParts(model: string): { name: string; maker: string | null } {
   const slash = model.lastIndexOf('/')

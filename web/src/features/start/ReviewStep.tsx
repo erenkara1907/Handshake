@@ -2,10 +2,14 @@ import { useId } from 'react'
 import { Notice } from '../../components/Notice'
 import { Stat } from '../../components/Stat'
 import { countText, estimate, sizeLine, timeRangeText } from './estimate'
-import { modelParts } from './providers'
+import { friendlyModelName } from './providers'
 import { MAX_NAME_LENGTH, presetById, toConfig, type StartState } from './startState'
 
 const LONG_EXPERIMENT = 200
+/** A token is about three quarters of an English word; rounded to a friendly figure. */
+const WORDS_PER_TOKEN = 0.75
+const ROUND_WORDS_TO = 50
+const replyWords = (tokens: number) => Math.max(ROUND_WORDS_TO, Math.round((tokens * WORDS_PER_TOKEN) / ROUND_WORDS_TO) * ROUND_WORDS_TO)
 const PROVIDER_WORDS = { ollama: 'on this computer', groq: 'online at Groq' } as const
 
 interface ReviewStepProps {
@@ -58,7 +62,7 @@ export function ReviewStep({ state, onNameChange }: ReviewStepProps) {
             <ul className="review-list__models">
               {state.models.map((m) => (
                 <li key={`${m.provider}:${m.model}`} className="text-wrap-anywhere">
-                  {modelParts(m.model).name}, {PROVIDER_WORDS[m.provider]}
+                  {friendlyModelName(m.model)}, {PROVIDER_WORDS[m.provider]}
                 </li>
               ))}
             </ul>
@@ -79,14 +83,15 @@ export function ReviewStep({ state, onNameChange }: ReviewStepProps) {
         <div className="review-list__row">
           <dt>Options</dt>
           <dd>
-            Car set {config.seed}, {config.concurrency} at a time, replies up to {config.models[0]?.max_output_tokens} tokens
+            Car set {config.seed}, {config.concurrency} at a time, replies of up to about{' '}
+            {countText(replyWords(config.models[0]?.max_output_tokens ?? 0))} words
           </dd>
         </div>
       </dl>
       {usesGroq && (
         <Notice tone="warn">
-          Groq's free plan allows a limited number of requests per minute. When Groq asks Handshake to wait, the
-          experiment pauses and continues automatically, so expect the longer end of the time range.
+          Groq's free plan allows a limited number of requests per minute. If Groq asks Handshake to wait, the
+          experiment pauses and continues automatically, which may add time beyond this.
         </Notice>
       )}
       {plan.negotiations >= LONG_EXPERIMENT && (

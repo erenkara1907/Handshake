@@ -1,6 +1,7 @@
 import { cx } from '../../components/cx'
 import { Icon } from '../../components/Icon'
 import { STEP_ORDER, STEP_SHORT, type StepId } from './startState'
+import './stepper.css'
 
 /** Where the person is in the flow. Not interactive: Back and Continue move between steps. */
 export function Stepper({ current }: { current: StepId }) {

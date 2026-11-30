@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { INITIAL_START_STATE, MAX_MODELS, startReducer, toConfig, type StartState } from './useStartFlow'
+import {
+  concurrencyForEstimate,
+  INITIAL_START_STATE,
+  MAX_MODELS,
+  startReducer,
+  toConfig,
+  type StartState,
+} from './useStartFlow'
 
 const llama = { provider: 'ollama', model: 'llama3.2:3b' } as const
 const pick = (state: StartState, model: string) =>
@@ -77,5 +84,18 @@ describe('toConfig', () => {
 
   it('sends no name when the name is blank', () => {
     expect(toConfig(pick(INITIAL_START_STATE, 'a')).name).toBeNull()
+  })
+})
+
+describe('concurrencyForEstimate', () => {
+  it.each([
+    ['2', 2],
+    ['3', 3],
+    ['9', 1],
+    ['0', 1],
+    ['', 1],
+    ['abc', 1],
+  ])('%j counts as %i in estimates', (value, expected) => {
+    expect(concurrencyForEstimate(value)).toBe(expected)
   })
 })

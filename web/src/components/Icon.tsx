@@ -24,6 +24,7 @@ const PATHS = {
     </>
   ),
   dash: <path d="M6 12h12" />,
+  chevron: <path d="M9 6l6 6-6 6" />,
   retry: (
     <>
       <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />

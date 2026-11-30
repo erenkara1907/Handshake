@@ -90,7 +90,13 @@ export function advancedError(field: AdvancedField, value: string): string | nul
   return null
 }
 
-const hasAdvancedError = (advanced: Advanced) =>
+/** Concurrency for estimates only: an invalid entry counts as the default until it is fixed. */
+export function concurrencyForEstimate(value: string): number {
+  const fallback = Number(INITIAL_START_STATE.advanced.concurrency)
+  return advancedError('concurrency', value) === null ? Number(value.trim()) : fallback
+}
+
+const hasAdvancedError =(advanced: Advanced) =>
   (Object.keys(advanced) as AdvancedField[]).some((field) => advancedError(field, advanced[field]) !== null)
 
 const sameChoice = (a: ModelChoice, b: ModelChoice) => a.provider === b.provider && a.model === b.model

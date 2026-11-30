@@ -1,6 +1,6 @@
 import { AdvancedOptions } from './AdvancedOptions'
 import { countText, estimate, sizeLine, timeRangeText } from './estimate'
-import { PRESETS, type Advanced, type AdvancedField, type ModelChoice, type Preset, type PresetId } from './startState'
+import { concurrencyForEstimate, PRESETS, type Advanced, type AdvancedField, type ModelChoice, type Preset, type PresetId } from './startState'
 
 interface SizeStepProps {
   models: readonly ModelChoice[]
@@ -17,7 +17,7 @@ function planLine(preset: Preset, models: readonly ModelChoice[], concurrency: n
 }
 
 export function SizeStep({ models, preset, advanced, onChoosePreset, onAdvancedChange }: SizeStepProps) {
-  const concurrency = Number(advanced.concurrency) || 1
+  const concurrency = concurrencyForEstimate(advanced.concurrency)
   return (
     <div className="start__body">
       <p className="start__hint">

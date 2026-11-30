@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Icon } from '../../components/Icon'
 import { ADVANCED_LIMITS, advancedError, type Advanced, type AdvancedField } from './startState'
 
 interface FieldCopy {
@@ -63,7 +64,10 @@ interface AdvancedOptionsProps {
 export function AdvancedOptions({ advanced, onChange }: AdvancedOptionsProps) {
   return (
     <details className="advanced">
-      <summary className="advanced__summary">More options</summary>
+      <summary className="advanced__summary">
+        <Icon name="chevron" className="advanced__chevron" />
+        <span>More options</span>
+      </summary>
       <div className="advanced__body">
         <p className="advanced__intro">The defaults suit most experiments.</p>
         {FIELDS.map((field) => (

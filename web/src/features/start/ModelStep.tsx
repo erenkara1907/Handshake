@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CodeText } from '../../components/CodeText'
 import { cx } from '../../components/cx'
 import { Icon } from '../../components/Icon'
-import { modelParts, type ProviderGroup } from './providers'
+import { friendlyModelName, modelParts, type ProviderGroup } from './providers'
 import { isChosen, MAX_MODELS, type ModelChoice } from './startState'
 
 interface ModelStepProps {
@@ -28,7 +28,7 @@ interface ModelCardProps {
 }
 
 function ModelCard({ choice, cardLine, isSelected, isDisabled, onToggle }: ModelCardProps) {
-  const { name, maker } = modelParts(choice.model)
+  const { maker } = modelParts(choice.model)
   return (
     <label className={cx('select-card', isDisabled && 'select-card--disabled')}>
       <input
@@ -39,10 +39,11 @@ function ModelCard({ choice, cardLine, isSelected, isDisabled, onToggle }: Model
         onChange={() => onToggle(choice)}
       />
       <span className="select-card__text">
-        <span className="select-card__title text-wrap-anywhere">{name}</span>
+        <span className="select-card__title text-wrap-anywhere">{friendlyModelName(choice.model)}</span>
         <span className="select-card__meta text-wrap-anywhere">
           {maker ? `Made by ${maker}. ${cardLine}` : cardLine}
         </span>
+        <span className="select-card__id text-wrap-anywhere">{choice.model}</span>
       </span>
     </label>
   )
