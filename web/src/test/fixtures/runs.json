@@ -1,0 +1,47 @@
+[
+  {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "outcome": "deal",
+    "price": 300,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "bike-1|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "bike-1",
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_model": "groq:openai/gpt-oss-20b"
+  },
+  {
+    "buyer_giveaway": true,
+    "buyer_leaked": true,
+    "buyer_model": "ollama:llama3.2:3b",
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "buyer walked away",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "bike-2|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "bike-2",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+  },
+  {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away",
+    "repeat": 0,
+    "rounds": 1,
+    "run_id": "bike-3|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "bike-3",
+    "seller_giveaway": true,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+  }
+]

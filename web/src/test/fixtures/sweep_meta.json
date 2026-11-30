@@ -1,0 +1,27 @@
+{
+  "config": {
+    "concurrency": 1,
+    "models": [
+      {
+        "max_output_tokens": 400,
+        "model": "llama3.2:3b",
+        "provider": "ollama"
+      },
+      {
+        "max_output_tokens": 400,
+        "model": "openai/gpt-oss-20b",
+        "provider": "groq"
+      }
+    ],
+    "name": "Fixture sweep",
+    "repeats": 1,
+    "scenarios": 3,
+    "seed": 0
+  },
+  "created_at": "2026-11-27T09:00:00Z",
+  "id": "0123456789ab",
+  "name": "Fixture sweep",
+  "planned": 12,
+  "status": "completed",
+  "updated_at": "2026-11-27T09:12:00Z"
+}
