@@ -179,6 +179,7 @@ export interface RunRecord {
 export interface SweepEventMap {
   snapshot: SweepDetail
   progress: Progress
+  run_started: { run_id: string; label: string }
   run_finished: { run_id: string; outcome: Outcome }
   run_failed: { run_id: string; message: string }
   notice: Notice

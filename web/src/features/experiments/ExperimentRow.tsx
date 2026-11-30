@@ -4,6 +4,7 @@ import { api } from '../../api/client'
 import type { SweepMeta } from '../../api/types'
 import { Badge } from '../../components/Badge'
 import { useResource } from '../../lib/useResource'
+import { progressSentence } from './progressText'
 import { STATUS_BADGES, startedAt, sweepPath, sweepTitle } from './sweepLabels'
 
 /** The one running experiment shows how far it is; the sentence falls back to its size if that cannot load. */
@@ -11,8 +12,7 @@ function RunningCount({ sweep }: { sweep: SweepMeta }) {
   const load = useCallback(() => api.sweep(sweep.id), [sweep.id])
   const { resource } = useResource(load)
   if (resource.status !== 'ready') return <>{sweep.planned} negotiations</>
-  const { done, failed, planned } = resource.data.progress
-  return <>Negotiation {done + failed} of {planned}</>
+  return <>{progressSentence(resource.data.progress, resource.data.status)}</>
 }
 
 export function ExperimentRow({ sweep }: { sweep: SweepMeta }) {

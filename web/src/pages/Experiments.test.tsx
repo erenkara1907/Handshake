@@ -52,7 +52,7 @@ describe('Experiments list', () => {
       progress: { done: 4, failed: 0, planned: 12 },
     })
     renderList()
-    expect(await screen.findByText(/Negotiation 4 of 12/)).toBeInTheDocument()
+    expect(await screen.findByText(/Negotiation 5 of 12/)).toBeInTheDocument()
     expect(screen.getByText('Running')).toBeInTheDocument()
   })
 

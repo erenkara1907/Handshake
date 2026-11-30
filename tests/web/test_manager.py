@@ -11,7 +11,12 @@ from handshake.records import RunRecord, read_records
 from handshake.referee import Verdict
 from handshake.runner import RunSpec
 from handshake.web.events import Event, EventBus
-from handshake.web.manager import SweepBusyError, SweepManager, SweepStateError
+from handshake.web.manager import (
+    MAX_MESSAGE_CHARS,
+    SweepBusyError,
+    SweepManager,
+    SweepStateError,
+)
 from handshake.web.models import SweepConfig, SweepStatus
 from handshake.web.store import SweepStore
 
@@ -117,6 +122,34 @@ async def test_start_runs_all_specs_and_completes(store: SweepStore, bus: SpyBus
     for run_id in started:
         types = [e.type for e in bus.events if e.data.get("run_id") == run_id]
         assert types == ["run_started", "run_finished"]
+    await manager.aclose()
+
+
+async def test_run_started_carries_a_label_of_who_plays_whom(
+    store: SweepStore, bus: SpyBus
+) -> None:
+    manager = SweepManager(store, execute=_instant, bus=bus)
+    await manager.start(CONFIG)
+    await _wait_idle(manager)
+
+    labels = [e.data["label"] for e in bus.events if e.type == "run_started"]
+    assert len(labels) == PLANNED
+    assert all(" vs " in label and ": " in label for label in labels)
+    assert any("ollama:a vs ollama:b" in label for label in labels)
+    await manager.aclose()
+
+
+async def test_run_started_label_is_redacted_and_capped(store: SweepStore, bus: SpyBus) -> None:
+    secret = "ollama:a"
+    manager = SweepManager(
+        store, execute=_instant, bus=bus, redact=lambda text: text.replace(secret, "[redacted]")
+    )
+    await manager.start(CONFIG)
+    await _wait_idle(manager)
+
+    labels = [e.data["label"] for e in bus.events if e.type == "run_started"]
+    assert labels
+    assert all(secret not in label and len(label) <= MAX_MESSAGE_CHARS for label in labels)
     await manager.aclose()
 
 
@@ -247,7 +280,8 @@ async def test_unexpected_engine_error_marks_stopped_and_is_logged(
 
     assert store.get(meta.id).status is SweepStatus.STOPPED
     assert any(r.exc_info for r in caplog.records)
-    assert manager.detail(meta.id).notices[-1].message.startswith("sweep crashed")
+    message = manager.detail(meta.id).notices[-1].message
+    assert message.startswith("The experiment stopped unexpectedly")
     await manager.aclose()
 
 

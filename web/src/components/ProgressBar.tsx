@@ -8,6 +8,8 @@ interface ProgressBarProps {
   label: string
   /** Optional secondary line, e.g. "about 4 minutes left". */
   detail?: ReactNode
+  /** Announce the sentence politely when it changes. */
+  isLive?: boolean
 }
 
 function clamp(value: number, max: number): number {
@@ -15,7 +17,7 @@ function clamp(value: number, max: number): number {
   return Math.min(Math.max(value, 0), max)
 }
 
-export function ProgressBar({ value, max, label, detail }: ProgressBarProps) {
+export function ProgressBar({ value, max, label, detail, isLive = false }: ProgressBarProps) {
   const labelId = useId()
   const safeMax = Number.isFinite(max) && max > 0 ? max : 0
   const now = clamp(value, safeMax)
@@ -23,7 +25,7 @@ export function ProgressBar({ value, max, label, detail }: ProgressBarProps) {
   return (
     <div className="progress">
       <div className="progress__head">
-        <span id={labelId} className="progress__label numeric">{label}</span>
+        <span id={labelId} className="progress__label numeric" aria-live={isLive ? 'polite' : undefined}>{label}</span>
         {detail && <span className="progress__detail">{detail}</span>}
       </div>
       <div

@@ -6,6 +6,7 @@ const MAX_CONSECUTIVE_ERRORS = 2
 const EVENT_NAMES: readonly SweepEventName[] = [
   'snapshot',
   'progress',
+  'run_started',
   'run_finished',
   'run_failed',
   'notice',

@@ -54,7 +54,7 @@ describe('Home', () => {
     renderHome()
     const running = await screen.findByRole('region', { name: /running now/i })
     expect(await within(running).findByRole('progressbar')).toHaveAttribute('aria-valuenow', '4')
-    expect(within(running).getByText('Negotiation 4 of 12')).toBeInTheDocument()
+    expect(within(running).getByText('Negotiation 5 of 12')).toBeInTheDocument()
     expect(within(running).getByRole('link', { name: /watch it live/i })).toHaveAttribute(
       'href',
       `/experiments/${RUNNING.id}`,

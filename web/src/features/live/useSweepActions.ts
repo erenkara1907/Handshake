@@ -39,7 +39,8 @@ export function useSweepActions(id: string, { onStatus, onResumed, onDeleted }: 
 
   const resume = () =>
     run('resume', async () => {
-      await api.resumeSweep(id)
+      const meta = await api.resumeSweep(id)
+      onStatus(meta.status)
       setIsStopRequested(false)
       onResumed()
     })

@@ -39,6 +39,7 @@ function setup(fetchSweep = vi.fn(async () => detail('running'))) {
   const handlers = {
     snapshot: vi.fn(),
     progress: vi.fn(),
+    run_started: vi.fn(),
     run_finished: vi.fn(),
     run_failed: vi.fn(),
     notice: vi.fn(),
@@ -71,6 +72,7 @@ describe('stream frames', () => {
   it.each([
     ['snapshot', detail('running')],
     ['progress', { done: 1, failed: 0, planned: 4 }],
+    ['run_started', { run_id: 'r', label: 'scenario-1: a vs b' }],
     ['run_finished', { run_id: 'r', outcome: 'deal' }],
     ['run_failed', { run_id: 'r', message: 'x' }],
     ['notice', { at: 't', kind: 'rate_limit', message: 'wait' }],

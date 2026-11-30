@@ -101,7 +101,7 @@ class SweepManager:
             self._ensure_idle()
             meta = self._store.get(sweep_id)
             if meta.status is SweepStatus.COMPLETED:
-                raise SweepStateError(f"sweep {sweep_id} is already completed")
+                raise SweepStateError("this experiment is already finished")
             return self._launch(meta)
 
     async def stop(self, sweep_id: str) -> SweepMeta:
@@ -140,7 +140,7 @@ class SweepManager:
 
     def _ensure_idle(self) -> None:
         if self._active is not None:
-            raise SweepBusyError(f"sweep {self._active.sweep_id} is already running")
+            raise SweepBusyError("another experiment is already running")
 
     def _launch(self, meta: SweepMeta) -> SweepMeta:
         config = meta.config
@@ -181,7 +181,8 @@ class SweepManager:
             self._set_status(run.sweep_id, finished)
         except Exception as error:
             logger.exception("sweep %s crashed", run.sweep_id)
-            self._notice(run, "run_failed", self._safe(f"sweep crashed: {error}"))
+            message = self._safe(f"The experiment stopped unexpectedly: {error}")
+            self._notice(run, "run_failed", message)
             self._set_status(run.sweep_id, SweepStatus.STOPPED)
         finally:
             backoff_logger.removeHandler(handler)
@@ -189,8 +190,9 @@ class SweepManager:
 
     def _tracked(self, run: _Run) -> Execute:
         async def execute(spec: RunSpec) -> RunRecord:
-            run.in_flight[spec.run_id] = _label(spec)
-            self._emit(run, "run_started", {"run_id": spec.run_id})
+            label = self._safe(_label(spec))
+            run.in_flight[spec.run_id] = label
+            self._emit(run, "run_started", {"run_id": spec.run_id, "label": label})
             try:
                 record = await self._execute(spec)
             finally:

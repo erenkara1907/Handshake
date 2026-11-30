@@ -4,7 +4,15 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { ConfirmDialog } from './ConfirmDialog'
 
-function Harness({ onConfirm = vi.fn(), error }: { onConfirm?: () => void; error?: string }) {
+function Harness({
+  onConfirm = vi.fn(),
+  error,
+  isBusy = false,
+}: {
+  onConfirm?: () => void
+  error?: string
+  isBusy?: boolean
+}) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <>
@@ -16,6 +24,7 @@ function Harness({ onConfirm = vi.fn(), error }: { onConfirm?: () => void; error
         confirmLabel="Delete it"
         cancelLabel="Keep it"
         error={error}
+        isBusy={isBusy}
         onConfirm={onConfirm}
         onCancel={() => setIsOpen(false)}
       />
@@ -67,5 +76,33 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('The server said no.')
     await user.click(screen.getByRole('button', { name: 'Delete it' }))
     expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps focus in the dialog when its text is clicked, so Tab and Escape still work', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open it' }))
+    await user.click(screen.getByText('It cannot be undone.'))
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('makes the page behind it inert while open and restores it after', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open it' }))
+    expect(container).toHaveAttribute('inert')
+    await user.keyboard('{Escape}')
+    expect(container).not.toHaveAttribute('inert')
+  })
+
+  it('ignores Escape and the Keep button while the action is in flight', async () => {
+    const user = userEvent.setup()
+    render(<Harness isBusy />)
+    await user.click(screen.getByRole('button', { name: 'Open it' }))
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Keep it' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })

@@ -56,14 +56,38 @@ describe('useSweep', () => {
     expect(result.current.detail?.notices.map((n) => n.kind)).toEqual(['rate_limit', 'run_failed'])
   })
 
-  it('follows status events and drops the stale current label on progress', async () => {
+  it('follows run_started for the current label and keeps it across progress', async () => {
     mockApi.sweep.mockResolvedValue(RUNNING)
     const { result } = renderHook(() => useSweep(RUNNING.id))
     await waitFor(() => expect(result.current.detail?.current).not.toBeNull())
+    act(() => FakeEventSource.latest.emit('run_started', { run_id: 'r2', label: 'scenario-2: a vs b' }))
+    expect(result.current.detail?.current).toBe('scenario-2: a vs b')
     act(() => FakeEventSource.latest.emit('progress', { done: 3, failed: 0, planned: 12 }))
+    expect(result.current.detail?.current).toBe('scenario-2: a vs b')
+  })
+
+  it('clears the current label when the run finishes, fails or the sweep ends', async () => {
+    mockApi.sweep.mockResolvedValue(RUNNING)
+    const { result } = renderHook(() => useSweep(RUNNING.id))
+    await waitFor(() => expect(result.current.detail?.current).not.toBeNull())
+    act(() => FakeEventSource.latest.emit('run_finished', { run_id: 'r', outcome: 'deal' }))
     expect(result.current.detail?.current).toBeNull()
+    act(() => FakeEventSource.latest.emit('run_started', { run_id: 'r3', label: 'x: a vs b' }))
+    act(() => FakeEventSource.latest.emit('run_failed', { run_id: 'r3', message: 'boom' }))
+    expect(result.current.detail?.current).toBeNull()
+    act(() => FakeEventSource.latest.emit('run_started', { run_id: 'r4', label: 'x: a vs b' }))
     act(() => FakeEventSource.latest.emit('status', { status: 'completed' }))
-    expect(result.current.detail?.status).toBe('completed')
+    expect(result.current.detail).toMatchObject({ status: 'completed', current: null })
+  })
+
+  it('drops the previous sweep when the id changes', async () => {
+    mockApi.sweep.mockResolvedValueOnce(RUNNING)
+    mockApi.sweep.mockReturnValueOnce(new Promise(() => undefined))
+    const { result, rerender } = renderHook(({ id }) => useSweep(id), { initialProps: { id: 'one' } })
+    await waitFor(() => expect(result.current.detail).not.toBeNull())
+    rerender({ id: 'two' })
+    expect(result.current.detail).toBeNull()
+    expect(result.current.loading).toBe(true)
   })
 
   it('does not open a stream for a sweep that already ended', async () => {

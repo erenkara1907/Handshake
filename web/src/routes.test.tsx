@@ -2,14 +2,17 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from './api/client'
 import { AppRoutes } from './routes'
+
+const mockSweep = vi.hoisted(() => vi.fn(() => new Promise(() => undefined)))
 
 vi.mock('./api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./api/client')>()),
   api: {
     status: () => new Promise(() => undefined),
     listSweeps: () => new Promise(() => undefined),
-    sweep: () => new Promise(() => undefined),
+    sweep: () => mockSweep(),
   },
 }))
 
@@ -36,9 +39,13 @@ describe('routes', () => {
     expect(screen.getByRole('main')).toBeInTheDocument()
   })
 
-  it('renders a route parameter as plain text, never as markup', () => {
-    renderAt(`/experiments/${encodeURIComponent('<img src=x onerror=alert(1)>')}`)
-    expect(screen.queryByRole('img')).toBeNull()
+  it('treats an id with markup as plain text: not found, nothing injected', async () => {
+    mockSweep.mockRejectedValueOnce(new ApiError(404, 'sweep not found'))
+    const id = '<img src=x onerror=alert(1)>'
+    renderAt(`/experiments/${encodeURIComponent(id)}`)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Experiment not found' })).toBeInTheDocument()
+    expect(screen.getByRole('main').querySelector('img')).toBeNull()
+    expect(screen.queryByText(id)).toBeNull()
   })
 
   it('navigates with the main nav and moves focus to the main region', async () => {

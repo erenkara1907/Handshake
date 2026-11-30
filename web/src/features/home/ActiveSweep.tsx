@@ -8,6 +8,7 @@ import { Notice } from '../../components/Notice'
 import { ProgressBar } from '../../components/ProgressBar'
 import { Spinner } from '../../components/Spinner'
 import { useResource } from '../../lib/useResource'
+import { progressSentence } from '../experiments/progressText'
 import { sweepPath, sweepTitle } from '../experiments/sweepLabels'
 
 function Progress({ detail }: { detail: SweepDetail }) {
@@ -19,7 +20,7 @@ function Progress({ detail }: { detail: SweepDetail }) {
       <ProgressBar
         value={finished}
         max={planned}
-        label={`Negotiation ${finished} of ${planned}`}
+        label={progressSentence(detail.progress, detail.status)}
         detail={failed > 0 ? `${failed} could not finish` : undefined}
       />
     </>

@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Notice } from '../../components/Notice'
 import { ProgressBar } from '../../components/ProgressBar'
 import { ActivityFeed } from './ActivityFeed'
+import { progressSentence } from '../experiments/progressText'
 import { describeCurrent } from './nowPlaying'
 import { useSweepActions } from './useSweepActions'
 import './live.css'
@@ -16,13 +17,6 @@ interface LiveProgressProps {
   onStatus: (status: SweepStatus) => void
   onResumed: () => void
   onDeleted: () => void
-}
-
-function sentenceOf(detail: SweepDetail): string {
-  const { done, failed, planned } = detail.progress
-  const finished = done + failed
-  if (detail.status === 'running') return `Negotiation ${finished} of ${planned}`
-  return `${finished} of ${planned} negotiations finished`
 }
 
 function nowLine(detail: SweepDetail, isStopping: boolean): string {
@@ -42,11 +36,12 @@ export function LiveProgress({ detail, isStalled, onStatus, onResumed, onDeleted
 
   return (
     <Card title={isRunning ? 'Progress' : 'How far it got'}>
-      <div aria-live="polite" className="live__now">
+      <div className="live__now">
         <ProgressBar
           value={detail.progress.done + failed}
           max={detail.progress.planned}
-          label={sentenceOf(detail)}
+          label={progressSentence(detail.progress, detail.status)}
+          isLive
           detail={failed > 0 ? `${failed} could not finish` : undefined}
         />
         {isRunning && <p className="live__current text-wrap-anywhere">{nowLine(detail, isStopping)}</p>}
