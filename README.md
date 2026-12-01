@@ -21,7 +21,7 @@ uv run handshake report runs.jsonl
 
 The run needs Ollama running locally with the model named in the config (`llama3.2` in `handshake.example.toml`); the Groq entry also needs `GROQ_API_KEY`, either exported in your shell or in a `.env` file in the directory you run from (copy `.env.example` to `.env`; `.env` is git-ignored and an exported variable wins over it). `run` is resumable: re-running the same command skips runs already in `runs.jsonl`. Options: `--scenarios` (default 12), `--seed` (0), `--repeats` (3), `--concurrency` (1).
 
-To look at the results in a browser, use the web app below (`uv run handshake web`). `report --json-out summary.json` still writes the leaderboard numbers as JSON.
+The web app below shows experiments started from it (stored under `.handshake/`); it does not open a `runs.jsonl` written by `handshake run`. For those files, use `handshake report runs.jsonl`; `report --json-out summary.json` writes the per-model numbers as JSON.
 
 ## Web app
 

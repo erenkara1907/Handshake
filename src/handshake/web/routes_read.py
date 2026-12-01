@@ -36,15 +36,9 @@ def read_records_or_500(store: SweepStore, sweep_id: str) -> list[RunRecord]:
         raise HTTPException(_STATUS_SERVER_ERROR, RESULTS_UNREADABLE) from None
 
 
-def build_read_router(
-    *,
-    store: SweepStore,
-    manager: SweepManager,
-    catalog: CatalogCache,
-    env: Mapping[str, str],
-) -> APIRouter:
-    router = APIRouter(prefix="/api")
-
+def _add_catalog_routes(
+    router: APIRouter, *, manager: SweepManager, catalog: CatalogCache, env: Mapping[str, str]
+) -> None:
     @router.get("/status")
     async def status() -> dict[str, Any]:
         current = await catalog.get()
@@ -59,6 +53,18 @@ def build_read_router(
     async def models(refresh: str | None = None) -> dict[str, Any]:
         should_refresh = refresh in REFRESH_VALUES
         return (await catalog.get(refresh=should_refresh)).model_dump(mode="json")
+
+
+def build_read_router(
+    *,
+    store: SweepStore,
+    manager: SweepManager,
+    catalog: CatalogCache,
+    env: Mapping[str, str],
+) -> APIRouter:
+    router = APIRouter(prefix="/api")
+
+    _add_catalog_routes(router, manager=manager, catalog=catalog, env=env)
 
     @router.get("/sweeps")
     def list_sweeps() -> list[dict[str, Any]]:

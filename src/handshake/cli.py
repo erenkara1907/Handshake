@@ -34,6 +34,7 @@ DEFAULT_PORT = 8000
 MIN_PORT = 1
 MAX_PORT = 65535
 BROWSER_DELAY_S = 0.5
+SHUTDOWN_GRACE_S = 2
 TABLE_HEADER = (
     "model",
     "role",
@@ -171,6 +172,13 @@ def web(
     if open_browser:
         opener.start()
     try:
-        uvicorn.run(web_app, host=LOCAL_HOST, port=port, log_level="warning", log_config=None)
+        uvicorn.run(
+            web_app,
+            host=LOCAL_HOST,
+            port=port,
+            log_level="warning",
+            log_config=None,
+            timeout_graceful_shutdown=SHUTDOWN_GRACE_S,
+        )
     finally:
         opener.cancel()

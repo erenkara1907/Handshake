@@ -58,6 +58,7 @@ async def test_start_while_running_is_409_and_starts_nothing(
         {"concurrency": 4},
         {"models": []},
         {"bogus": 1},
+        {"models": [{"provider": "ollama", "model": "a", "evil": 1}]},
     ],
 )
 async def test_start_validation_errors_are_422_and_start_nothing(

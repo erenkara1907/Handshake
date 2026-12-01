@@ -56,3 +56,13 @@ describe('Activity log on a finished experiment', () => {
     expect(log.querySelector('b')).toBeNull()
   })
 })
+
+describe('Activity log on experiments that have not completed', () => {
+  it.each(['running', 'stopped', 'interrupted'] as const)('is not shown while %s', async (status) => {
+    mockApi.sweep.mockResolvedValue({ ...BASE, status, notices: [NOTICE] })
+    renderPage()
+    await screen.findByRole('heading', { level: 1 })
+    await screen.findByText(new RegExp(status === 'running' ? 'Running' : status === 'stopped' ? 'Stopped' : 'Interrupted'))
+    expect(screen.queryByRole('region', { name: 'Activity log' })).toBeNull()
+  })
+})

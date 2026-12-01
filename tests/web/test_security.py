@@ -202,6 +202,13 @@ def test_dev_origin_allowed_only_when_configured():
     assert calls == ["post"]
 
 
+def test_empty_dev_origin_means_none_and_never_allows_an_empty_origin():
+    client, calls = _build(dev_origin="")
+    r = client.post("/act", headers={**GOOD, "Origin": ""})
+    assert r.status_code == 403
+    assert calls == []
+
+
 def test_dev_origin_match_is_exact():
     client, calls = _build(dev_origin=DEV_ORIGIN)
     r = client.post("/act", headers={**GOOD, "Origin": DEV_ORIGIN + ".evil.example"})

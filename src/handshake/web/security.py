@@ -69,7 +69,7 @@ class _OriginGuard:
 
 def install_security(app: FastAPI, *, port: int, dev_origin: str | None = None) -> None:
     origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
-    if dev_origin is not None:
+    if dev_origin:  # None and "" both mean no dev origin; "" must never allow an empty Origin
         origins.add(dev_origin)
     app.add_middleware(_OriginGuard, allowed_origins=frozenset(origins))
     # Added last so it is outermost: the Host check runs before the origin guard.
