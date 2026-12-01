@@ -1,0 +1,170 @@
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  z-index: var(--z-overlay);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.shell__header {
+  background: var(--color-surface-raised);
+  border-bottom: var(--border-thin) solid var(--color-line);
+}
+
+/* Mobile: brand and the main action on one row, the three places below. */
+.shell__bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'brand cta'
+    'nav nav';
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: var(--layout-max);
+  margin: 0 auto;
+  padding: var(--space-3) var(--layout-gutter) var(--space-1);
+}
+
+.brand {
+  grid-area: brand;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  min-height: var(--control-height);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 2.5rem;
+  height: 1.75rem;
+}
+
+.brand-mark__buyer {
+  fill: var(--color-buyer);
+}
+
+.brand-mark__seller {
+  fill: var(--color-seller);
+}
+
+.brand-mark__hole {
+  fill: var(--color-surface-raised);
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
+}
+
+.shell__cta {
+  grid-area: cta;
+}
+
+.shell__nav {
+  grid-area: nav;
+  min-width: 0;
+}
+
+.nav-list {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: var(--color-ink);
+}
+
+/* Where you are: ink, heavier weight and a highlighter stroke (not colour alone). */
+.nav-link[aria-current='page'] {
+  color: var(--color-ink);
+  font-weight: var(--weight-bold);
+}
+
+.nav-link[aria-current='page'] .nav-link__text {
+  background: linear-gradient(transparent 55%, var(--color-mark) 55%, var(--color-mark) 92%, transparent 92%);
+}
+
+.shell__main {
+  width: 100%;
+  max-width: var(--layout-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--layout-gutter) var(--space-8);
+  outline: none;
+}
+
+/* The footer reads like the tear-off stub of a bill of sale. */
+.shell__footer {
+  border-top: var(--border-thin) dashed var(--color-line-strong);
+  background: var(--color-surface);
+}
+
+.shell__footer-inner {
+  display: grid;
+  gap: var(--space-1);
+  max-width: var(--layout-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--layout-gutter) var(--space-6);
+  font-size: var(--text-sm);
+}
+
+.shell__footer-quiet {
+  color: var(--color-muted);
+}
+
+@media (min-width: 40rem) {
+  .shell__bar {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'brand nav cta';
+    gap: var(--space-5);
+    padding-block: var(--space-3);
+  }
+
+  .nav-list > li {
+    flex: none;
+  }
+
+  .nav-link {
+    padding: 0 var(--space-3);
+  }
+}

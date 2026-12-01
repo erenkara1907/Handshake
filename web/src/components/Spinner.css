@@ -1,0 +1,45 @@
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+}
+
+.spinner__ring {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  fill: none;
+  stroke-width: 2.5;
+  animation: spinner-turn var(--duration-spin) linear infinite;
+}
+
+.spinner__track {
+  stroke: var(--color-line);
+}
+
+.spinner__arc {
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 18 100;
+}
+
+.spinner__label {
+  font-size: var(--text-sm);
+}
+
+@keyframes spinner-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Reduced motion: a still ring with the arc drawn as dots; the words carry the state. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner__ring {
+    animation: none;
+  }
+
+  .spinner__arc {
+    stroke-dasharray: 2 5;
+  }
+}

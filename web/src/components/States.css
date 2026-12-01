@@ -1,0 +1,48 @@
+/* Shared by EmptyState and ErrorState. Left-aligned like the rest of the page. */
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-6) var(--space-5);
+  border: var(--border-thin) dashed var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+/* ErrorState wraps its words in the alert; same rhythm as the outer grid. */
+.state__alert {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.state__icon {
+  color: var(--color-muted);
+}
+
+.state__title {
+  font-size: var(--text-lg);
+}
+
+.state__text {
+  color: var(--color-muted);
+}
+
+.state__action {
+  margin-top: var(--space-2);
+}
+
+.state--error {
+  border-style: solid;
+  border-color: var(--color-bad);
+}
+
+.state--error .state__icon {
+  color: var(--color-bad);
+}
+
+.state--error .state__text {
+  color: var(--color-ink);
+}

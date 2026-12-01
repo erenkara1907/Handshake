@@ -1,0 +1,106 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:active:not([aria-disabled='true']) {
+  transform: translateY(1px);
+}
+
+.button--sm {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.button--primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-1);
+}
+
+.button--primary:hover:not([aria-disabled='true']) {
+  background: var(--color-accent-hover);
+}
+
+.button--secondary {
+  background: var(--color-surface-raised);
+  border-color: var(--color-line-strong);
+  color: var(--color-ink);
+}
+
+.button--secondary:hover:not([aria-disabled='true']) {
+  border-color: var(--color-ink);
+}
+
+.button--quiet {
+  background: transparent;
+  color: var(--color-accent);
+  padding-inline: var(--space-3);
+}
+
+.button--quiet:hover:not([aria-disabled='true']) {
+  background: var(--color-accent-soft);
+}
+
+.button--danger {
+  background: var(--color-bad);
+  color: var(--color-bad-ink);
+}
+
+.button--danger:hover:not([aria-disabled='true']) {
+  background: var(--color-bad-soft);
+  border-color: var(--color-bad);
+  color: var(--color-bad);
+}
+
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.button__spinner {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  border: var(--border-thick) solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-spin var(--duration-spin) linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button__spinner {
+    animation: none;
+    border-style: dotted;
+  }
+}

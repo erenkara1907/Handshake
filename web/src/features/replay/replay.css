@@ -1,0 +1,143 @@
+/* Replay: controls, conversation, price chart, outcome. Tokens only. */
+
+.replay {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Phone: controls stick to the top while the chat scrolls under them; the chart follows the chat. */
+.replay-controls {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-1);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* "Start over" sits beside the turn count, so the step buttons fit one row on a phone. */
+.replay-controls__reset {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+.replay-controls__buttons,
+.replay-controls__hint {
+  grid-column: 1 / -1;
+}
+
+.replay__chat,
+.replay__chart {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.replay__heading {
+  font-size: var(--text-lg);
+}
+
+.replay__back {
+  justify-self: start;
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.replay-controls__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.replay-controls__hint {
+  display: none;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* Short visible labels on a phone; the accessible name keeps the full words. */
+@media (max-width: 39.99rem) {
+  .replay-controls__extra {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 40rem) {
+  .replay-controls__hint {
+    display: block;
+  }
+}
+
+/* Desktop: chat on the left; controls and chart stay in view on the right, the chart parked just below
+   the controls (their height is measured into --replay-controls-height). DOM order stays controls, chat, chart. */
+@media (min-width: 64rem) {
+  .replay {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'chat controls'
+      'chat chart';
+    align-items: start;
+  }
+
+  .replay-controls {
+    grid-area: controls;
+    top: var(--space-4);
+    box-shadow: none;
+  }
+
+  .replay__chat {
+    grid-area: chat;
+  }
+
+  .replay__chart {
+    position: sticky;
+    top: calc(var(--space-4) + var(--replay-controls-height, 0px) + var(--space-5));
+    grid-area: chart;
+  }
+}
+
+/* Outcome */
+.outcome-banner {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border: var(--border-thin) solid;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+}
+
+.outcome-banner__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.outcome-banner__title {
+  font-size: var(--text-md);
+}
+
+.outcome-banner--deal { border-color: var(--color-good); background: var(--color-good-soft); }
+.outcome-banner--deal .outcome-banner__icon { color: var(--color-good); }
+.outcome-banner--no_deal,
+.outcome-banner--protocol_error { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.outcome-banner--no_deal .outcome-banner__icon,
+.outcome-banner--protocol_error .outcome-banner__icon { color: var(--color-bad); }
+.outcome-banner--max_rounds { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.outcome-banner--max_rounds .outcome-banner__icon { color: var(--color-warn); }
+.outcome-banner--invalid_deal { border-color: var(--color-info); background: var(--color-info-soft); }
+.outcome-banner--invalid_deal .outcome-banner__icon { color: var(--color-info); }

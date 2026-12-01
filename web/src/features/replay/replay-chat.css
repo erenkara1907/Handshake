@@ -1,0 +1,126 @@
+/* Replay conversation: one bubble per turn, buyer left, seller right. */
+
+/* Conversation */
+.chat {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat__empty {
+  color: var(--color-muted);
+}
+
+.bubble {
+  display: grid;
+  gap: var(--space-1);
+  max-width: min(34rem, 88%);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+}
+
+.bubble--buyer {
+  justify-self: start;
+  border-color: var(--color-buyer);
+  border-bottom-left-radius: var(--radius-sm);
+  background: var(--color-buyer-soft);
+}
+
+.bubble--seller {
+  justify-self: end;
+  border-color: var(--color-seller);
+  border-bottom-right-radius: var(--radius-sm);
+  background: var(--color-seller-soft);
+}
+
+.bubble--latest {
+  border-width: var(--border-thick);
+  animation: bubble-in var(--duration-base) var(--ease-out);
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+.bubble__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.bubble__who {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.bubble--buyer .bubble__who {
+  color: var(--color-buyer);
+}
+
+.bubble--seller .bubble__who {
+  color: var(--color-seller);
+}
+
+.bubble__action {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--color-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.price-chip {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-mark);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.bubble__meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.bubble__raw summary {
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.bubble__raw pre {
+  max-height: 12rem;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}
+
+.chat__end {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble--latest {
+    animation: none;
+  }
+}

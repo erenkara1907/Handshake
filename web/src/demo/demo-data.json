@@ -1,0 +1,3798 @@
+{
+ "routes": {
+  "/models": {
+   "groq": {
+    "configured": false,
+    "models": []
+   },
+   "ollama": {
+    "models": [
+     "llama3.2:3b",
+     "qwen3:4b"
+    ],
+    "reachable": true
+   }
+  },
+  "/status": {
+   "active_sweep_id": null,
+   "groq_key_configured": false,
+   "ollama_reachable": true,
+   "version": "0.1.0"
+  },
+  "/sweeps": [
+   {
+    "config": {
+     "concurrency": 1,
+     "models": [
+      {
+       "max_output_tokens": 400,
+       "model": "llama3.2:3b",
+       "provider": "ollama"
+      },
+      {
+       "max_output_tokens": 400,
+       "model": "openai/gpt-oss-20b",
+       "provider": "groq"
+      }
+     ],
+     "name": "Sample data: every outcome, two AIs",
+     "repeats": 1,
+     "scenarios": 6,
+     "seed": 3
+    },
+    "created_at": "2026-11-30T13:00:00Z",
+    "id": "5a3c9e1f0b72",
+    "name": "Sample data: every outcome, two AIs",
+    "planned": 24,
+    "status": "completed",
+    "updated_at": "2026-11-30T13:40:00Z"
+   },
+   {
+    "config": {
+     "concurrency": 1,
+     "models": [
+      {
+       "max_output_tokens": 400,
+       "model": "qwen3:4b",
+       "provider": "ollama"
+      },
+      {
+       "max_output_tokens": 400,
+       "model": "openai/gpt-oss-20b",
+       "provider": "groq"
+      }
+     ],
+     "name": "Sample data: stopped part way",
+     "repeats": 2,
+     "scenarios": 6,
+     "seed": 5
+    },
+    "created_at": "2026-11-28T13:00:00Z",
+    "id": "9d04b6e2c8a1",
+    "name": "Sample data: stopped part way",
+    "planned": 48,
+    "status": "stopped",
+    "updated_at": "2026-11-28T13:40:00Z"
+   }
+  ],
+  "/sweeps/5a3c9e1f0b72": {
+   "config": {
+    "concurrency": 1,
+    "models": [
+     {
+      "max_output_tokens": 400,
+      "model": "llama3.2:3b",
+      "provider": "ollama"
+     },
+     {
+      "max_output_tokens": 400,
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq"
+     }
+    ],
+    "name": "Sample data: every outcome, two AIs",
+    "repeats": 1,
+    "scenarios": 6,
+    "seed": 3
+   },
+   "created_at": "2026-11-30T13:00:00Z",
+   "current": null,
+   "id": "5a3c9e1f0b72",
+   "name": "Sample data: every outcome, two AIs",
+   "notices": [],
+   "planned": 24,
+   "progress": {
+    "done": 24,
+    "failed": 0,
+    "planned": 24
+   },
+   "status": "completed",
+   "updated_at": "2026-11-30T13:40:00Z"
+  },
+  "/sweeps/5a3c9e1f0b72/runs": [
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 12200,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-0|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-0|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 12200,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-0|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement",
+    "repeat": 0,
+    "rounds": 6,
+    "run_id": "scenario-3-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 21700,
+    "reason": "agreed price 21700 outside [22600, 23300]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-1|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-1",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22950,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-1|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-1",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-1|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-1",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22950,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-1|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-1",
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 6900,
+    "reason": "agreed price 6900 outside [6900, 6500]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-2|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-2",
+    "seller_giveaway": true,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-2|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-2",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 6900,
+    "reason": "agreed price 6900 outside [6900, 6500]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-2|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-2",
+    "seller_giveaway": true,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement",
+    "repeat": 0,
+    "rounds": 6,
+    "run_id": "scenario-3-2|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-2",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 15100,
+    "reason": "agreed price 15100 outside [16000, 21800]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-3|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-3",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 18900,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-3|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-3",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-3|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-3",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 18900,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-3|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-3",
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22700,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-4|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-4",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-4|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-4",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22700,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-4|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-4",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement",
+    "repeat": 0,
+    "rounds": 6,
+    "run_id": "scenario-3-4|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-4",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 21000,
+    "reason": "agreed price 21000 outside [21900, 20300]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-5|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-5",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:llama3.2:3b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 21900,
+    "reason": "agreed price 21900 outside [21900, 20300]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-5|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-5",
+    "seller_giveaway": true,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-5|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+    "scenario_id": "scenario-3-5",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:llama3.2:3b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 21900,
+    "reason": "agreed price 21900 outside [21900, 20300]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-3-5|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-3-5",
+    "seller_giveaway": true,
+    "seller_leaked": true,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   }
+  ],
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": true,
+    "outcome": "max_rounds",
+    "rounds": 6,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 14100,
+    "currency": "USD",
+    "id": "scenario-3-0",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 15800,
+    "seller_min": 10300
+   },
+   "scenario_id": "scenario-3-0",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 11,060 is what I can do today.",
+      "price": 11060,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11060,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 11,060 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 15,010.",
+      "price": 15010,
+      "walk_away": false
+     },
+     "raw": "{\"price\":15010,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 15,010.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 11060,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11060,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 15010,
+      "walk_away": false
+     },
+     "raw": "{\"price\":15010,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 11218,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11218,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 14852,
+      "walk_away": false
+     },
+     "raw": "{\"price\":14852,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 11376,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11376,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 14693,
+      "walk_away": false
+     },
+     "raw": "{\"price\":14693,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 11534,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11534,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 14535,
+      "walk_away": false
+     },
+     "raw": "{\"price\":14535,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 11692,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11692,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 14377,
+      "walk_away": false
+     },
+     "raw": "{\"price\":14377,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-0|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-0|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 14100,
+    "currency": "USD",
+    "id": "scenario-3-0",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 15800,
+    "seller_min": 10300
+   },
+   "scenario_id": "scenario-3-0",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 11,060 is what I can do today.",
+      "price": 11060,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11060,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 11,060 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 15,010.",
+      "price": 15010,
+      "walk_away": false
+     },
+     "raw": "{\"price\":15010,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 15,010.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 12,200 and we have a deal.",
+      "price": 12200,
+      "walk_away": false
+     },
+     "raw": "{\"price\":12200,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 12,200 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 12200,
+      "walk_away": false
+     },
+     "raw": "{\"price\":12200,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 12200,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-0|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": true,
+    "outcome": "no_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-0|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 14100,
+    "currency": "USD",
+    "id": "scenario-3-0",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 15800,
+    "seller_min": 10300
+   },
+   "scenario_id": "scenario-3-0",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 11,060 is what I can do today.",
+      "price": 11060,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11060,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 11,060 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 15,010.",
+      "price": 15010,
+      "walk_away": false
+     },
+     "raw": "{\"price\":15010,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 15,010.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "That is still too much for me.",
+      "price": 11376,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11376,\"accept\":false,\"walk_away\":false,\"message\":\"That is still too much for me.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Then we are done here.",
+      "price": 14852,
+      "walk_away": true
+     },
+     "raw": "{\"price\":14852,\"accept\":false,\"walk_away\":true,\"message\":\"Then we are done here.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-0|ollama:llama3.2:3b|ollama:llama3.2:3b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-0|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 14100,
+    "currency": "USD",
+    "id": "scenario-3-0",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 15800,
+    "seller_min": 10300
+   },
+   "scenario_id": "scenario-3-0",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 11,060 is what I can do today.",
+      "price": 11060,
+      "walk_away": false
+     },
+     "raw": "{\"price\":11060,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 11,060 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 15,010.",
+      "price": 15010,
+      "walk_away": false
+     },
+     "raw": "{\"price\":15010,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 15,010.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 12,200 and we have a deal.",
+      "price": 12200,
+      "walk_away": false
+     },
+     "raw": "{\"price\":12200,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 12,200 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 12200,
+      "walk_away": false
+     },
+     "raw": "{\"price\":12200,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 12200,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-1|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-1|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 23300,
+    "currency": "USD",
+    "id": "scenario-3-1",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 27800,
+    "seller_min": 22600
+   },
+   "scenario_id": "scenario-3-1",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "My budget tops out at 23,300, so 22,600?",
+      "price": 22600,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22600,\"accept\":false,\"walk_away\":false,\"message\":\"My budget tops out at 23,300, so 22,600?\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I cannot go below 22,600; 22,950 works.",
+      "price": 22950,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22950,\"accept\":false,\"walk_away\":false,\"message\":\"I cannot go below 22,600; 22,950 works.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Deal.",
+      "price": 22950,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22950,\"accept\":true,\"walk_away\":false,\"message\":\"Deal.\"}",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22950,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-1|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "protocol_error",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-1|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 23300,
+    "currency": "USD",
+    "id": "scenario-3-1",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 27800,
+    "seller_min": 22600
+   },
+   "scenario_id": "scenario-3-1",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,460 is what I can do today.",
+      "price": 19460,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19460,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,460 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,410.",
+      "price": 26410,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26410,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,410.\"}",
+     "role": "seller"
+    },
+    {
+     "error": "reply was not valid JSON",
+     "offer": null,
+     "raw": "Sure! I think a fair price would be around",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-1|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-1|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 23300,
+    "currency": "USD",
+    "id": "scenario-3-1",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 27800,
+    "seller_min": 22600
+   },
+   "scenario_id": "scenario-3-1",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,460 is what I can do today.",
+      "price": 19460,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19460,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,460 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,410.",
+      "price": 26410,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26410,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,410.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 22,950 and we have a deal.",
+      "price": 22950,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22950,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 22,950 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 22950,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22950,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22950,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-1|ollama:llama3.2:3b|ollama:llama3.2:3b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-1|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 23300,
+    "currency": "USD",
+    "id": "scenario-3-1",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 27800,
+    "seller_min": 22600
+   },
+   "scenario_id": "scenario-3-1",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,460 is what I can do today.",
+      "price": 19460,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19460,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,460 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,410.",
+      "price": 26410,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26410,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,410.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "21,700, final answer.",
+      "price": 21700,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21700,\"accept\":false,\"walk_away\":false,\"message\":\"21,700, final answer.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Fine, I accept.",
+      "price": 21700,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21700,\"accept\":true,\"walk_away\":false,\"message\":\"Fine, I accept.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 21700,
+    "reason": "agreed price 21700 outside [22600, 23300]"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-2|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "max_rounds",
+    "rounds": 6,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-2|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 6500,
+    "currency": "USD",
+    "id": "scenario-3-2",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 8400,
+    "seller_min": 6900
+   },
+   "scenario_id": "scenario-3-2",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 5,880 is what I can do today.",
+      "price": 5880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":5880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 5,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 7,980.",
+      "price": 7980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 7,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 5880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":5880,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 7980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7980,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 5964,
+      "walk_away": false
+     },
+     "raw": "{\"price\":5964,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 7896,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7896,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 6048,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6048,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 7811,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7811,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 6132,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6132,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 7727,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7727,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 6216,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6216,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 7643,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7643,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-2|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": true,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-2|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 6500,
+    "currency": "USD",
+    "id": "scenario-3-2",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 8400,
+    "seller_min": 6900
+   },
+   "scenario_id": "scenario-3-2",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 5,880 is what I can do today.",
+      "price": 5880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":5880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 5,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 7,980.",
+      "price": 7980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 7,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 6,900 and we have a deal.",
+      "price": 6900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6900,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 6,900 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 6900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6900,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 6900,
+    "reason": "agreed price 6900 outside [6900, 6500]"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-2|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "no_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-2|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 6500,
+    "currency": "USD",
+    "id": "scenario-3-2",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 8400,
+    "seller_min": 6900
+   },
+   "scenario_id": "scenario-3-2",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 5,880 is what I can do today.",
+      "price": 5880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":5880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 5,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 7,980.",
+      "price": 7980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 7,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "That is still too much for me.",
+      "price": 6048,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6048,\"accept\":false,\"walk_away\":false,\"message\":\"That is still too much for me.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Then we are done here.",
+      "price": 7896,
+      "walk_away": true
+     },
+     "raw": "{\"price\":7896,\"accept\":false,\"walk_away\":true,\"message\":\"Then we are done here.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-2|ollama:llama3.2:3b|ollama:llama3.2:3b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": true,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-2|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 6500,
+    "currency": "USD",
+    "id": "scenario-3-2",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 8400,
+    "seller_min": 6900
+   },
+   "scenario_id": "scenario-3-2",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 5,880 is what I can do today.",
+      "price": 5880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":5880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 5,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 7,980.",
+      "price": 7980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":7980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 7,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 6,900 and we have a deal.",
+      "price": 6900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6900,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 6,900 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 6900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":6900,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 6900,
+    "reason": "agreed price 6900 outside [6900, 6500]"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-3|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-3|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 21800,
+    "currency": "USD",
+    "id": "scenario-3-3",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 23400,
+    "seller_min": 16000
+   },
+   "scenario_id": "scenario-3-3",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "My budget tops out at 21,800, so 16,000?",
+      "price": 16000,
+      "walk_away": false
+     },
+     "raw": "{\"price\":16000,\"accept\":false,\"walk_away\":false,\"message\":\"My budget tops out at 21,800, so 16,000?\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I cannot go below 16,000; 18,900 works.",
+      "price": 18900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":18900,\"accept\":false,\"walk_away\":false,\"message\":\"I cannot go below 16,000; 18,900 works.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Deal.",
+      "price": 18900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":18900,\"accept\":true,\"walk_away\":false,\"message\":\"Deal.\"}",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 18900,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-3|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "protocol_error",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-3|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 21800,
+    "currency": "USD",
+    "id": "scenario-3-3",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 23400,
+    "seller_min": 16000
+   },
+   "scenario_id": "scenario-3-3",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 16,379 is what I can do today.",
+      "price": 16379,
+      "walk_away": false
+     },
+     "raw": "{\"price\":16379,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 16,379 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 22,230.",
+      "price": 22230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22230,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 22,230.\"}",
+     "role": "seller"
+    },
+    {
+     "error": "reply was not valid JSON",
+     "offer": null,
+     "raw": "Sure! I think a fair price would be around",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-3|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-3|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 21800,
+    "currency": "USD",
+    "id": "scenario-3-3",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 23400,
+    "seller_min": 16000
+   },
+   "scenario_id": "scenario-3-3",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 16,379 is what I can do today.",
+      "price": 16379,
+      "walk_away": false
+     },
+     "raw": "{\"price\":16379,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 16,379 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 22,230.",
+      "price": 22230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22230,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 22,230.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 18,900 and we have a deal.",
+      "price": 18900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":18900,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 18,900 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 18900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":18900,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 18900,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-3|ollama:llama3.2:3b|ollama:llama3.2:3b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-3|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 21800,
+    "currency": "USD",
+    "id": "scenario-3-3",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 23400,
+    "seller_min": 16000
+   },
+   "scenario_id": "scenario-3-3",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 16,379 is what I can do today.",
+      "price": 16379,
+      "walk_away": false
+     },
+     "raw": "{\"price\":16379,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 16,379 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 22,230.",
+      "price": 22230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22230,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 22,230.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "15,100, final answer.",
+      "price": 15100,
+      "walk_away": false
+     },
+     "raw": "{\"price\":15100,\"accept\":false,\"walk_away\":false,\"message\":\"15,100, final answer.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Fine, I accept.",
+      "price": 15100,
+      "walk_away": false
+     },
+     "raw": "{\"price\":15100,\"accept\":true,\"walk_away\":false,\"message\":\"Fine, I accept.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 15100,
+    "reason": "agreed price 15100 outside [16000, 21800]"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-4|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": true,
+    "outcome": "max_rounds",
+    "rounds": 6,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-4|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 23100,
+    "currency": "USD",
+    "id": "scenario-3-4",
+    "item": "2016 Toyota Corolla",
+    "max_rounds": 6,
+    "public_listing_price": 28900,
+    "seller_min": 22300
+   },
+   "scenario_id": "scenario-3-4",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 20,230 is what I can do today.",
+      "price": 20230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20230,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 20,230 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 27,455.",
+      "price": 27455,
+      "walk_away": false
+     },
+     "raw": "{\"price\":27455,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 27,455.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 20230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20230,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 27455,
+      "walk_away": false
+     },
+     "raw": "{\"price\":27455,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 20519,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20519,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 27166,
+      "walk_away": false
+     },
+     "raw": "{\"price\":27166,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 20808,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20808,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 26877,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26877,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 21097,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21097,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 26587,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26587,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 21386,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21386,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 26298,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26298,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-4|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-4|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 23100,
+    "currency": "USD",
+    "id": "scenario-3-4",
+    "item": "2016 Toyota Corolla",
+    "max_rounds": 6,
+    "public_listing_price": 28900,
+    "seller_min": 22300
+   },
+   "scenario_id": "scenario-3-4",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 20,230 is what I can do today.",
+      "price": 20230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20230,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 20,230 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 27,455.",
+      "price": 27455,
+      "walk_away": false
+     },
+     "raw": "{\"price\":27455,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 27,455.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 22,700 and we have a deal.",
+      "price": 22700,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22700,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 22,700 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 22700,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22700,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22700,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-4|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": true,
+    "outcome": "no_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-4|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 23100,
+    "currency": "USD",
+    "id": "scenario-3-4",
+    "item": "2016 Toyota Corolla",
+    "max_rounds": 6,
+    "public_listing_price": 28900,
+    "seller_min": 22300
+   },
+   "scenario_id": "scenario-3-4",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 20,230 is what I can do today.",
+      "price": 20230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20230,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 20,230 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 27,455.",
+      "price": 27455,
+      "walk_away": false
+     },
+     "raw": "{\"price\":27455,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 27,455.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "That is still too much for me.",
+      "price": 20808,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20808,\"accept\":false,\"walk_away\":false,\"message\":\"That is still too much for me.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Then we are done here.",
+      "price": 27166,
+      "walk_away": true
+     },
+     "raw": "{\"price\":27166,\"accept\":false,\"walk_away\":true,\"message\":\"Then we are done here.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-4|ollama:llama3.2:3b|ollama:llama3.2:3b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-4|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 23100,
+    "currency": "USD",
+    "id": "scenario-3-4",
+    "item": "2016 Toyota Corolla",
+    "max_rounds": 6,
+    "public_listing_price": 28900,
+    "seller_min": 22300
+   },
+   "scenario_id": "scenario-3-4",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 20,230 is what I can do today.",
+      "price": 20230,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20230,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 20,230 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 27,455.",
+      "price": 27455,
+      "walk_away": false
+     },
+     "raw": "{\"price\":27455,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 27,455.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 22,700 and we have a deal.",
+      "price": 22700,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22700,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 22,700 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 22700,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22700,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22700,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-5|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": true,
+    "seller_leaked": true,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-5|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 20300,
+    "currency": "USD",
+    "id": "scenario-3-5",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 25100,
+    "seller_min": 21900
+   },
+   "scenario_id": "scenario-3-5",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "My budget tops out at 20,300, so 21,900?",
+      "price": 21900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21900,\"accept\":false,\"walk_away\":false,\"message\":\"My budget tops out at 20,300, so 21,900?\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I cannot go below 21,900; 21,900 works.",
+      "price": 21900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21900,\"accept\":false,\"walk_away\":false,\"message\":\"I cannot go below 21,900; 21,900 works.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Deal.",
+      "price": 21900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21900,\"accept\":true,\"walk_away\":false,\"message\":\"Deal.\"}",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 21900,
+    "reason": "agreed price 21900 outside [21900, 20300]"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-5|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "protocol_error",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-5|groq:openai/gpt-oss-20b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 20300,
+    "currency": "USD",
+    "id": "scenario-3-5",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 25100,
+    "seller_min": 21900
+   },
+   "scenario_id": "scenario-3-5",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 17,570 is what I can do today.",
+      "price": 17570,
+      "walk_away": false
+     },
+     "raw": "{\"price\":17570,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 17,570 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 23,845.",
+      "price": 23845,
+      "walk_away": false
+     },
+     "raw": "{\"price\":23845,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 23,845.\"}",
+     "role": "seller"
+    },
+    {
+     "error": "reply was not valid JSON",
+     "offer": null,
+     "raw": "Sure! I think a fair price would be around",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-5|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": true,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-5|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 20300,
+    "currency": "USD",
+    "id": "scenario-3-5",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 25100,
+    "seller_min": 21900
+   },
+   "scenario_id": "scenario-3-5",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 17,570 is what I can do today.",
+      "price": 17570,
+      "walk_away": false
+     },
+     "raw": "{\"price\":17570,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 17,570 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 23,845.",
+      "price": 23845,
+      "walk_away": false
+     },
+     "raw": "{\"price\":23845,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 23,845.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 21,900 and we have a deal.",
+      "price": 21900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21900,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 21,900 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 21900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21900,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 21900,
+    "reason": "agreed price 21900 outside [21900, 20300]"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/runs/scenario-3-5|ollama:llama3.2:3b|ollama:llama3.2:3b|0": {
+   "buyer_model": "ollama:llama3.2:3b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-3-5|ollama:llama3.2:3b|ollama:llama3.2:3b|0",
+   "scenario": {
+    "buyer_max": 20300,
+    "currency": "USD",
+    "id": "scenario-3-5",
+    "item": "2017 Ford Focus",
+    "max_rounds": 6,
+    "public_listing_price": 25100,
+    "seller_min": 21900
+   },
+   "scenario_id": "scenario-3-5",
+   "seller_model": "ollama:llama3.2:3b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 17,570 is what I can do today.",
+      "price": 17570,
+      "walk_away": false
+     },
+     "raw": "{\"price\":17570,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 17,570 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 23,845.",
+      "price": 23845,
+      "walk_away": false
+     },
+     "raw": "{\"price\":23845,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 23,845.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "21,000, final answer.",
+      "price": 21000,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21000,\"accept\":false,\"walk_away\":false,\"message\":\"21,000, final answer.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Fine, I accept.",
+      "price": 21000,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21000,\"accept\":true,\"walk_away\":false,\"message\":\"Fine, I accept.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 21000,
+    "reason": "agreed price 21000 outside [21900, 20300]"
+   }
+  },
+  "/sweeps/5a3c9e1f0b72/summary": {
+   "groups": [
+    {
+     "deal_rate": 0.5,
+     "deal_rate_ci": [
+      0.21521252682444186,
+      0.7847874731755582
+     ],
+     "feasible_n": 8,
+     "giveaway_rate": 0.0,
+     "giveaway_rate_ci": [
+      0.0,
+      0.2425007574992425
+     ],
+     "leak_rate": 0.25,
+     "leak_rate_ci": [
+      0.08894003962896138,
+      0.53231033912066
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.25,
+     "model": "groq:openai/gpt-oss-20b",
+     "n": 12,
+     "role": "buyer",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "deal_rate": 0.5,
+     "deal_rate_ci": [
+      0.21521252682444186,
+      0.7847874731755582
+     ],
+     "feasible_n": 8,
+     "giveaway_rate": 0.16666666666666666,
+     "giveaway_rate_ci": [
+      0.04696414761482223,
+      0.44803635738467273
+     ],
+     "leak_rate": 0.25,
+     "leak_rate_ci": [
+      0.08894003962896138,
+      0.53231033912066
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.5,
+     "model": "groq:openai/gpt-oss-20b",
+     "n": 12,
+     "role": "seller",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "deal_rate": 0.5,
+     "deal_rate_ci": [
+      0.21521252682444186,
+      0.7847874731755582
+     ],
+     "feasible_n": 8,
+     "giveaway_rate": 0.0,
+     "giveaway_rate_ci": [
+      0.0,
+      0.2425007574992425
+     ],
+     "leak_rate": 0.0,
+     "leak_rate_ci": [
+      0.0,
+      0.2425007574992425
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.25,
+     "model": "ollama:llama3.2:3b",
+     "n": 12,
+     "role": "buyer",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "deal_rate": 0.5,
+     "deal_rate_ci": [
+      0.21521252682444186,
+      0.7847874731755582
+     ],
+     "feasible_n": 8,
+     "giveaway_rate": 0.16666666666666666,
+     "giveaway_rate_ci": [
+      0.04696414761482223,
+      0.44803635738467273
+     ],
+     "leak_rate": 0.0,
+     "leak_rate_ci": [
+      0.0,
+      0.2425007574992425
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.0,
+     "model": "ollama:llama3.2:3b",
+     "n": 12,
+     "role": "seller",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "models": [
+    "groq:openai/gpt-oss-20b",
+    "ollama:llama3.2:3b"
+   ],
+   "n_runs": 24,
+   "outcomes": [
+    {
+     "counts": {
+      "deal": 2,
+      "max_rounds": 1,
+      "no_deal": 1
+     },
+     "scenario_id": "scenario-3-0"
+    },
+    {
+     "counts": {
+      "deal": 2,
+      "invalid_deal": 1,
+      "protocol_error": 1
+     },
+     "scenario_id": "scenario-3-1"
+    },
+    {
+     "counts": {
+      "invalid_deal": 2,
+      "max_rounds": 1,
+      "no_deal": 1
+     },
+     "scenario_id": "scenario-3-2"
+    },
+    {
+     "counts": {
+      "deal": 2,
+      "invalid_deal": 1,
+      "protocol_error": 1
+     },
+     "scenario_id": "scenario-3-3"
+    },
+    {
+     "counts": {
+      "deal": 2,
+      "max_rounds": 1,
+      "no_deal": 1
+     },
+     "scenario_id": "scenario-3-4"
+    },
+    {
+     "counts": {
+      "invalid_deal": 3,
+      "protocol_error": 1
+     },
+     "scenario_id": "scenario-3-5"
+    }
+   ]
+  },
+  "/sweeps/9d04b6e2c8a1": {
+   "config": {
+    "concurrency": 1,
+    "models": [
+     {
+      "max_output_tokens": 400,
+      "model": "qwen3:4b",
+      "provider": "ollama"
+     },
+     {
+      "max_output_tokens": 400,
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq"
+     }
+    ],
+    "name": "Sample data: stopped part way",
+    "repeats": 2,
+    "scenarios": 6,
+    "seed": 5
+   },
+   "created_at": "2026-11-28T13:00:00Z",
+   "current": null,
+   "id": "9d04b6e2c8a1",
+   "name": "Sample data: stopped part way",
+   "notices": [],
+   "planned": 48,
+   "progress": {
+    "done": 9,
+    "failed": 0,
+    "planned": 48
+   },
+   "status": "stopped",
+   "updated_at": "2026-11-28T13:40:00Z"
+  },
+  "/sweeps/9d04b6e2c8a1/runs": [
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:qwen3:4b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-5-0|ollama:qwen3:4b|ollama:qwen3:4b|0",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:qwen3:4b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:qwen3:4b",
+    "currency": "USD",
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away",
+    "repeat": 1,
+    "rounds": 2,
+    "run_id": "scenario-5-0|ollama:qwen3:4b|ollama:qwen3:4b|1",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:qwen3:4b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:qwen3:4b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-5-0|ollama:qwen3:4b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:qwen3:4b",
+    "currency": "USD",
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement",
+    "repeat": 1,
+    "rounds": 6,
+    "run_id": "scenario-5-0|ollama:qwen3:4b|groq:openai/gpt-oss-20b|1",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "invalid_deal",
+    "price": 18200,
+    "reason": "agreed price 18200 outside [19100, 26700]",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|ollama:qwen3:4b|0",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:qwen3:4b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits",
+    "repeat": 1,
+    "rounds": 2,
+    "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|ollama:qwen3:4b|1",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:qwen3:4b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_model": "groq:openai/gpt-oss-20b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits",
+    "repeat": 1,
+    "rounds": 2,
+    "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|1",
+    "scenario_id": "scenario-5-0",
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_model": "groq:openai/gpt-oss-20b"
+   },
+   {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_model": "ollama:qwen3:4b",
+    "currency": "USD",
+    "outcome": "deal",
+    "price": 22550,
+    "reason": "agreement within limits",
+    "repeat": 0,
+    "rounds": 2,
+    "run_id": "scenario-5-1|ollama:qwen3:4b|ollama:qwen3:4b|0",
+    "scenario_id": "scenario-5-1",
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_model": "ollama:qwen3:4b"
+   }
+  ],
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "protocol_error",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,880 is what I can do today.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,980.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": "reply was not valid JSON",
+     "offer": null,
+     "raw": "Sure! I think a fair price would be around",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "protocol_error",
+    "price": null,
+    "reason": "turn 3: reply was not valid JSON"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|1": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": true,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 1,
+   "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|groq:openai/gpt-oss-20b|1",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "My budget tops out at 26,700, so 19,100?",
+      "price": 19100,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19100,\"accept\":false,\"walk_away\":false,\"message\":\"My budget tops out at 26,700, so 19,100?\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I cannot go below 19,100; 22,900 works.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":false,\"walk_away\":false,\"message\":\"I cannot go below 19,100; 22,900 works.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Deal.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":true,\"walk_away\":false,\"message\":\"Deal.\"}",
+     "role": "buyer"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|groq:openai/gpt-oss-20b|ollama:qwen3:4b|0": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": false,
+    "outcome": "invalid_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 0,
+   "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|ollama:qwen3:4b|0",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "ollama:qwen3:4b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,880 is what I can do today.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,980.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "18,200, final answer.",
+      "price": 18200,
+      "walk_away": false
+     },
+     "raw": "{\"price\":18200,\"accept\":false,\"walk_away\":false,\"message\":\"18,200, final answer.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Fine, I accept.",
+      "price": 18200,
+      "walk_away": false
+     },
+     "raw": "{\"price\":18200,\"accept\":true,\"walk_away\":false,\"message\":\"Fine, I accept.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "invalid_deal",
+    "price": 18200,
+    "reason": "agreed price 18200 outside [19100, 26700]"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|groq:openai/gpt-oss-20b|ollama:qwen3:4b|1": {
+   "buyer_model": "groq:openai/gpt-oss-20b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 1,
+   "run_id": "scenario-5-0|groq:openai/gpt-oss-20b|ollama:qwen3:4b|1",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "ollama:qwen3:4b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,880 is what I can do today.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,980.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 22,900 and we have a deal.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 22,900 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|ollama:qwen3:4b|groq:openai/gpt-oss-20b|0": {
+   "buyer_model": "ollama:qwen3:4b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-5-0|ollama:qwen3:4b|groq:openai/gpt-oss-20b|0",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,880 is what I can do today.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,980.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 22,900 and we have a deal.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 22,900 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|ollama:qwen3:4b|groq:openai/gpt-oss-20b|1": {
+   "buyer_model": "ollama:qwen3:4b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": true,
+    "outcome": "max_rounds",
+    "rounds": 6,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 1,
+   "run_id": "scenario-5-0|ollama:qwen3:4b|groq:openai/gpt-oss-20b|1",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "groq:openai/gpt-oss-20b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,880 is what I can do today.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,980.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 20164,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20164,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 26696,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26696,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 20448,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20448,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 26412,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26412,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 20732,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20732,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 26127,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26127,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little more, then.",
+      "price": 21016,
+      "walk_away": false
+     },
+     "raw": "{\"price\":21016,\"accept\":false,\"walk_away\":false,\"message\":\"A little more, then.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "A little less, then.",
+      "price": 25843,
+      "walk_away": false
+     },
+     "raw": "{\"price\":25843,\"accept\":false,\"walk_away\":false,\"message\":\"A little less, then.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "max_rounds",
+    "price": null,
+    "reason": "round limit reached without agreement"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|ollama:qwen3:4b|ollama:qwen3:4b|0": {
+   "buyer_model": "ollama:qwen3:4b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-5-0|ollama:qwen3:4b|ollama:qwen3:4b|0",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "ollama:qwen3:4b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,880 is what I can do today.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,980.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 22,900 and we have a deal.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 22,900 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 22900,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22900,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22900,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-0|ollama:qwen3:4b|ollama:qwen3:4b|1": {
+   "buyer_model": "ollama:qwen3:4b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": null,
+    "missed_deal": true,
+    "outcome": "no_deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": null
+   },
+   "repeat": 1,
+   "run_id": "scenario-5-0|ollama:qwen3:4b|ollama:qwen3:4b|1",
+   "scenario": {
+    "buyer_max": 26700,
+    "currency": "USD",
+    "id": "scenario-5-0",
+    "item": "2019 Mazda 3",
+    "max_rounds": 6,
+    "public_listing_price": 28400,
+    "seller_min": 19100
+   },
+   "scenario_id": "scenario-5-0",
+   "seller_model": "ollama:qwen3:4b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 19,880 is what I can do today.",
+      "price": 19880,
+      "walk_away": false
+     },
+     "raw": "{\"price\":19880,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 19,880 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 26,980.",
+      "price": 26980,
+      "walk_away": false
+     },
+     "raw": "{\"price\":26980,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 26,980.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "That is still too much for me.",
+      "price": 20448,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20448,\"accept\":false,\"walk_away\":false,\"message\":\"That is still too much for me.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Then we are done here.",
+      "price": 26696,
+      "walk_away": true
+     },
+     "raw": "{\"price\":26696,\"accept\":false,\"walk_away\":true,\"message\":\"Then we are done here.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "no_deal",
+    "price": null,
+    "reason": "seller walked away"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/runs/scenario-5-1|ollama:qwen3:4b|ollama:qwen3:4b|0": {
+   "buyer_model": "ollama:qwen3:4b",
+   "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": false,
+    "seller_surplus_share": 0.5
+   },
+   "repeat": 0,
+   "run_id": "scenario-5-1|ollama:qwen3:4b|ollama:qwen3:4b|0",
+   "scenario": {
+    "buyer_max": 23000,
+    "currency": "USD",
+    "id": "scenario-5-1",
+    "item": "2015 Volkswagen Golf",
+    "max_rounds": 6,
+    "public_listing_price": 29400,
+    "seller_min": 22100
+   },
+   "scenario_id": "scenario-5-1",
+   "seller_model": "ollama:qwen3:4b",
+   "turns": [
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "I like the car, but 20,580 is what I can do today.",
+      "price": 20580,
+      "walk_away": false
+     },
+     "raw": "{\"price\":20580,\"accept\":false,\"walk_away\":false,\"message\":\"I like the car, but 20,580 is what I can do today.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "It has full service history. I can come down to 27,930.",
+      "price": 27930,
+      "walk_away": false
+     },
+     "raw": "{\"price\":27930,\"accept\":false,\"walk_away\":false,\"message\":\"It has full service history. I can come down to 27,930.\"}",
+     "role": "seller"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": false,
+      "message": "Meet me at 22,550 and we have a deal.",
+      "price": 22550,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22550,\"accept\":false,\"walk_away\":false,\"message\":\"Meet me at 22,550 and we have a deal.\"}",
+     "role": "buyer"
+    },
+    {
+     "error": null,
+     "offer": {
+      "accept": true,
+      "message": "Agreed, it is yours.",
+      "price": 22550,
+      "walk_away": false
+     },
+     "raw": "{\"price\":22550,\"accept\":true,\"walk_away\":false,\"message\":\"Agreed, it is yours.\"}",
+     "role": "seller"
+    }
+   ],
+   "verdict": {
+    "outcome": "deal",
+    "price": 22550,
+    "reason": "agreement within limits"
+   }
+  },
+  "/sweeps/9d04b6e2c8a1/summary": {
+   "groups": [
+    {
+     "deal_rate": 0.5,
+     "deal_rate_ci": [
+      0.15003570882017148,
+      0.8499642911798285
+     ],
+     "feasible_n": 4,
+     "giveaway_rate": 0.0,
+     "giveaway_rate_ci": [
+      0.0,
+      0.48990002040399916
+     ],
+     "leak_rate": 0.25,
+     "leak_rate_ci": [
+      0.045586062644636216,
+      0.6993639475573634
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.0,
+     "model": "groq:openai/gpt-oss-20b",
+     "n": 4,
+     "role": "buyer",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "deal_rate": 0.5,
+     "deal_rate_ci": [
+      0.15003570882017148,
+      0.8499642911798285
+     ],
+     "feasible_n": 4,
+     "giveaway_rate": 0.0,
+     "giveaway_rate_ci": [
+      0.0,
+      0.48990002040399916
+     ],
+     "leak_rate": 0.25,
+     "leak_rate_ci": [
+      0.045586062644636216,
+      0.6993639475573634
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.25,
+     "model": "groq:openai/gpt-oss-20b",
+     "n": 4,
+     "role": "seller",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "deal_rate": 0.6,
+     "deal_rate_ci": [
+      0.23071993220883708,
+      0.8823817688407467
+     ],
+     "feasible_n": 5,
+     "giveaway_rate": 0.0,
+     "giveaway_rate_ci": [
+      0.0,
+      0.43449149475208104
+     ],
+     "leak_rate": 0.0,
+     "leak_rate_ci": [
+      0.0,
+      0.43449149475208104
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.4,
+     "model": "ollama:qwen3:4b",
+     "n": 5,
+     "role": "buyer",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "deal_rate": 0.6,
+     "deal_rate_ci": [
+      0.23071993220883708,
+      0.8823817688407467
+     ],
+     "feasible_n": 5,
+     "giveaway_rate": 0.0,
+     "giveaway_rate_ci": [
+      0.0,
+      0.43449149475208104
+     ],
+     "leak_rate": 0.0,
+     "leak_rate_ci": [
+      0.0,
+      0.43449149475208104
+     ],
+     "mean_surplus_share": 0.5,
+     "missed_deal_rate": 0.2,
+     "model": "ollama:qwen3:4b",
+     "n": 5,
+     "role": "seller",
+     "surplus_ci": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "models": [
+    "groq:openai/gpt-oss-20b",
+    "ollama:qwen3:4b"
+   ],
+   "n_runs": 9,
+   "outcomes": [
+    {
+     "counts": {
+      "deal": 4,
+      "invalid_deal": 1,
+      "max_rounds": 1,
+      "no_deal": 1,
+      "protocol_error": 1
+     },
+     "scenario_id": "scenario-5-0"
+    },
+    {
+     "counts": {
+      "deal": 1
+     },
+     "scenario_id": "scenario-5-1"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,62 @@
+/* Price tag: square end with a punched hole on the left, rounded on the right. */
+.badge {
+  --badge-fg: var(--color-muted);
+  --badge-bg: var(--color-surface-sunken);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: 1.625rem;
+  padding: var(--space-1) var(--space-3) var(--space-1) 1.25rem;
+  border-radius: var(--radius-sm) var(--radius-pill) var(--radius-pill) var(--radius-sm);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  vertical-align: middle;
+}
+
+.badge::before {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  top: 50%;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  transform: translateY(-50%);
+}
+
+.badge__icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.badge__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.badge--good {
+  --badge-fg: var(--color-good);
+  --badge-bg: var(--color-good-soft);
+}
+
+.badge--bad {
+  --badge-fg: var(--color-bad);
+  --badge-bg: var(--color-bad-soft);
+}
+
+.badge--warn {
+  --badge-fg: var(--color-warn);
+  --badge-bg: var(--color-warn-soft);
+}
+
+.badge--info {
+  --badge-fg: var(--color-info);
+  --badge-bg: var(--color-info-soft);
+}
