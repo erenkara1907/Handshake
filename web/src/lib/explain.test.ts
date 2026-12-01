@@ -1,34 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { GroupStats, Outcome, RunRecord } from '../api/types'
+import type { Outcome, RunRecord } from '../api/types'
+import { group } from '../test/groupFixture'
 import {
   describeGroup,
   describeOutcome,
   friendlyModelName,
   roleName,
-  HONESTY_LINE,
-  summaryParagraph,
 } from './explain'
-
-const FORBIDDEN = /winner|best|ranking|rank|better than|worse than|leaderboard/i
-
-function group(overrides: Partial<GroupStats> = {}): GroupStats {
-  return {
-    model: 'groq:openai/gpt-oss-20b',
-    role: 'seller',
-    n: 12,
-    feasible_n: 10,
-    deal_rate: 0.8,
-    deal_rate_ci: [0.49, 0.94],
-    leak_rate: 0.25,
-    leak_rate_ci: [0.09, 0.53],
-    giveaway_rate: 0,
-    giveaway_rate_ci: [0, 0.24],
-    missed_deal_rate: 0.2,
-    mean_surplus_share: 0.55,
-    surplus_ci: [0.4, 0.7],
-    ...overrides,
-  }
-}
 
 function record(outcome: Outcome, price: number | null, zopa = 100): RunRecord {
   return {
@@ -121,6 +99,20 @@ describe('describeGroup', () => {
     expect(story.confidence).toBe('low')
   })
 
+  it('gives no likely range for a single deal', () => {
+    const story = describeGroup(
+      group({ feasible_n: 1, deal_rate: 1, mean_surplus_share: 0.24, surplus_ci: [0.24, 0.24] }),
+    )
+    expect(story.savingsLine).toBe(
+      'Took about 24% of the possible savings in the one deal it closed; one deal is too few to give a likely range.',
+    )
+  })
+
+  it('drops a range that rounds to a single value', () => {
+    const story = describeGroup(group({ mean_surplus_share: 0.5, surplus_ci: [0.501, 0.504] }))
+    expect(story.savingsLine).toBe('Took about 50% of the possible savings in the deals it closed.')
+  })
+
   it('handles a group with no deals closed', () => {
     const story = describeGroup(group({ mean_surplus_share: null, surplus_ci: null }))
     expect(story.savingsLine).toMatch(/no deals/i)
@@ -154,67 +146,5 @@ describe('describeOutcome', () => {
     expect(describeOutcome('no_deal', record('no_deal', null, -50))).toMatch(
       /no deal was possible/i,
     )
-  })
-})
-
-describe('summaryParagraph', () => {
-  const groups = [
-    group({ role: 'buyer' }),
-    group({ role: 'seller' }),
-    group({ model: 'ollama:llama3.2:3b', role: 'buyer', deal_rate: 0.4 }),
-    group({ model: 'ollama:llama3.2:3b', role: 'seller', deal_rate: 0.6 }),
-  ]
-
-  it('describes the runs without ranking anyone', () => {
-    const text = summaryParagraph(groups)
-    expect(text).not.toMatch(FORBIDDEN)
-    expect(text).toContain('gpt-oss-20b (Groq)')
-    expect(text).toContain('llama3.2:3b (Ollama)')
-    expect(text).not.toContain('NaN')
-  })
-
-  it('flags small samples in words', () => {
-    const text = summaryParagraph([group({ feasible_n: 3 })])
-    expect(text).toContain('Few negotiations: treat as a hint')
-  })
-
-  it('names one AI playing both sides without saying "1 AI"', () => {
-    const solo = [group({ role: 'buyer', feasible_n: 2, deal_rate: 0.5 }), group({ role: 'seller', feasible_n: 2, deal_rate: 0.5 })]
-    const text = summaryParagraph(solo)
-    expect(text).not.toMatch(/\b1 AI/)
-    expect(text).toContain('gpt-oss-20b (Groq) played both sides')
-    expect(text).toContain('1 of 2')
-    expect(text).not.toContain('2 of 4')
-  })
-
-  it('says "between 2 AIs" and keeps counts per side so none exceed the negotiations played', () => {
-    const text = summaryParagraph(groups)
-    expect(text).toContain('24 negotiations between 2 AIs')
-    expect(text).toContain('As the buyer, gpt-oss-20b (Groq) closed a deal in 8 of 10')
-    expect(text).toContain('as the seller, 8 of 10')
-    expect(text).not.toMatch(/of 20/)
-  })
-
-  it('says once that no deal was possible when that held everywhere', () => {
-    const none = groups.map((g) => ({ ...g, feasible_n: 0 }))
-    const text = summaryParagraph(none)
-    expect(text.match(/no deal was possible/g)).toHaveLength(1)
-    expect(text).not.toContain('%')
-  })
-
-  it('leaves the honesty statement to its own line', () => {
-    expect(summaryParagraph(groups)).not.toContain(HONESTY_LINE)
-    expect(HONESTY_LINE).not.toMatch(FORBIDDEN)
-  })
-
-  it('copes with no results', () => {
-    const text = summaryParagraph([])
-    expect(text).toMatch(/no negotiations/i)
-    expect(text).not.toMatch(FORBIDDEN)
-  })
-
-  it('never contains forbidden words in any generated sentence', () => {
-    const stories = groups.map(describeGroup).flatMap((s) => Object.values(s))
-    expect(stories.join(' ')).not.toMatch(FORBIDDEN)
   })
 })

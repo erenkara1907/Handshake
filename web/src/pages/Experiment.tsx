@@ -70,7 +70,10 @@ export function Experiment() {
             onResumed={refresh}
             onDeleted={() => navigate('/experiments')}
           />
-          {hasResults(detail) && <Results sweepId={detail.id} finished={detail.progress.done} />}
+          {hasResults(detail) && (
+            // A new key per finished count loads the results again after a resume.
+            <Results key={detail.progress.done} sweepId={detail.id} failed={detail.progress.failed} />
+          )}
         </>
       )}
     </div>

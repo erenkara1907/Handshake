@@ -8,13 +8,11 @@ export interface ResultsData {
   runs: RunListItem[]
 }
 
-/** Loads the summary and every finished negotiation; loads again when `finished` changes. */
-export function useResults(sweepId: string, finished: number) {
+/** Loads the summary and every finished negotiation once per sweep (the page remounts it to reload). */
+export function useResults(sweepId: string) {
   const load = useCallback(async (): Promise<ResultsData> => {
-    // `finished` is read so a newly finished negotiation gives a new loader identity.
-    void finished
     const [summary, runs] = await Promise.all([api.summary(sweepId), api.runs(sweepId)])
     return { summary, runs }
-  }, [sweepId, finished])
+  }, [sweepId])
   return useResource(load)
 }

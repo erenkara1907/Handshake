@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { Outcome, RunListItem } from '../../api/types'
 import { friendlyModelName } from '../../lib/explain'
-import { OUTCOME_LABEL, OUTCOME_ORDER, scenarioLabel, type Filters } from './resultsText'
+import { compareScenarioIds, OUTCOME_LABEL, OUTCOME_ORDER, scenarioLabel, type Filters } from './resultsText'
 
 interface Option {
   value: string
@@ -36,7 +36,9 @@ interface RunFiltersProps {
 }
 
 export function RunFilters({ runs, filters, onChange }: RunFiltersProps) {
-  const scenarios = unique(runs.map((r) => r.scenario_id)).map((id) => ({ value: id, label: scenarioLabel(id) }))
+  const scenarios = unique(runs.map((r) => r.scenario_id))
+    .toSorted(compareScenarioIds)
+    .map((id) => ({ value: id, label: scenarioLabel(id) }))
   const outcomes = OUTCOME_ORDER.filter((o) => runs.some((r) => r.outcome === o)).map((o) => ({
     value: o,
     label: OUTCOME_LABEL[o],

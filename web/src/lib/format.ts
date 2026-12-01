@@ -29,6 +29,7 @@ export function duration(seconds: number): string {
 
 export function money(price: number | null, currency: string): string {
   if (!isNumber(price)) return NO_VALUE
+  if (typeof currency !== 'string' || currency === '') return String(price)
   try {
     const digits = Number.isInteger(price) ? 0 : 2
     return new Intl.NumberFormat('en-US', {

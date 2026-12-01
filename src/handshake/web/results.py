@@ -35,6 +35,7 @@ def _list_item(record: RunRecord) -> dict[str, Any]:
         "repeat": record.repeat,
         "outcome": metrics.outcome.value,
         "price": record.verdict.price,
+        "currency": record.scenario.currency,
         "rounds": metrics.rounds,
         "reason": record.verdict.reason,
         "buyer_leaked": metrics.buyer_leaked,

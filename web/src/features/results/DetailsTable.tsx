@@ -1,5 +1,5 @@
 import type { GroupStats, Interval } from '../../api/types'
-import { countShare, describeGroup } from '../../lib/explain'
+import { countShare, describeGroup, savingsSpread } from '../../lib/explain'
 import { percent, range } from '../../lib/format'
 import { Disclosure } from './Disclosure'
 
@@ -34,7 +34,7 @@ function GroupRow({ group }: { group: GroupStats }) {
       {group.mean_surplus_share === null ? (
         <Cell value={NO_DEALS} />
       ) : (
-        <Cell value={percent(group.mean_surplus_share)} spread={range(group.surplus_ci)} />
+        <Cell value={percent(group.mean_surplus_share)} spread={savingsSpread(group)} />
       )}
     </tr>
   )

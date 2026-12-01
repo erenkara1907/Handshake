@@ -16,11 +16,18 @@ import './results-chart.css'
 
 interface ResultsProps {
   sweepId: string
-  /** Negotiations finished so far; a change loads the results again. */
-  finished: number
+  /** Negotiations that could not finish; they are not in the results. */
+  failed: number
 }
 
-function ResultsBody({ sweepId, data }: { sweepId: string; data: ResultsData }) {
+function failedLine(failed: number): string | null {
+  if (failed === 0) return null
+  return failed === 1
+    ? '1 negotiation could not finish and is not counted here.'
+    : `${failed} negotiations could not finish and are not counted here.`
+}
+
+function ResultsBody({ sweepId, failed, data }: { sweepId: string; failed: number; data: ResultsData }) {
   const { summary, runs } = data
   if (summary.n_runs === 0) {
     return (
@@ -41,6 +48,7 @@ function ResultsBody({ sweepId, data }: { sweepId: string; data: ResultsData }) 
       <div className="results__lead">
         <p className="results__summary">{summaryParagraph(summary.groups)}</p>
         {rules && <Notice tone="warn">{rules}</Notice>}
+        {failedLine(failed) && <p>{failedLine(failed)}</p>}
         <p className="results__honesty">{HONESTY_LINE}</p>
       </div>
       <div className="results__cards">
@@ -53,9 +61,9 @@ function ResultsBody({ sweepId, data }: { sweepId: string; data: ResultsData }) 
   )
 }
 
-export function Results({ sweepId, finished }: ResultsProps) {
+export function Results({ sweepId, failed }: ResultsProps) {
   const headingId = useId()
-  const { resource, reload } = useResults(sweepId, finished)
+  const { resource, reload } = useResults(sweepId)
   return (
     <section className="results" aria-labelledby={headingId}>
       <h2 id={headingId}>Results</h2>
@@ -63,7 +71,7 @@ export function Results({ sweepId, finished }: ResultsProps) {
       {resource.status === 'error' && (
         <ErrorState headingLevel="h3" title="The results did not load" message={resource.message} onRetry={reload} />
       )}
-      {resource.status === 'ready' && <ResultsBody sweepId={sweepId} data={resource.data} />}
+      {resource.status === 'ready' && <ResultsBody sweepId={sweepId} failed={failed} data={resource.data} />}
     </section>
   )
 }

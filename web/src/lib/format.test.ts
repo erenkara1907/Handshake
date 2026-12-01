@@ -62,4 +62,9 @@ describe('money', () => {
   it('falls back to the code for an unknown currency', () => {
     expect(money(300, 'not-a-currency')).toBe('300 not-a-currency')
   })
+
+  it('shows the bare number when an older server sends no currency', () => {
+    expect(money(300, undefined as unknown as string)).toBe('300')
+    expect(money(300, '')).toBe('300')
+  })
 })

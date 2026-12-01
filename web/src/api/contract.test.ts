@@ -57,7 +57,7 @@ describe('backend contract (fixtures are generated from the real backend)', () =
   it('run list and record keys', () => {
     expect(sorted(typedRuns[0]!)).toEqual(
       [
-        'buyer_giveaway', 'buyer_leaked', 'buyer_model', 'outcome', 'price', 'reason',
+        'buyer_giveaway', 'buyer_leaked', 'buyer_model', 'currency', 'outcome', 'price', 'reason',
         'repeat', 'rounds', 'run_id', 'scenario_id', 'seller_giveaway', 'seller_leaked',
         'seller_model',
       ].sort(),

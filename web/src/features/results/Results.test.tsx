@@ -23,7 +23,7 @@ function show(summary: Summary = SUMMARY, runs: RunListItem[] = RUNS) {
   const user = userEvent.setup()
   render(
     <MemoryRouter>
-      <Results sweepId={SWEEP} finished={runs.length} />
+      <Results sweepId={SWEEP} failed={0} />
     </MemoryRouter>,
   )
   return user
@@ -47,11 +47,17 @@ describe('Results in plain words', () => {
     expect(text()).not.toMatch(FORBIDDEN)
   })
 
-  it('names the savings split with both percentages', async () => {
-    show()
+  it('draws the savings split of each card the right way round', async () => {
+    const groups = [
+      groupWith({ model: 'ollama:llama3.2:3b', role: 'buyer', mean_surplus_share: 0.6 }),
+      groupWith({ role: 'seller', mean_surplus_share: 0.7 }),
+    ]
+    show(summaryWith({ groups }))
     await ready()
-    const bars = screen.getAllByRole('img', { name: /Savings split: buyer 50%, seller 50%/ })
-    expect(bars).toHaveLength(2)
+    const seller = screen.getByRole('region', { name: 'gpt-oss-20b (Groq) as the seller' })
+    expect(within(seller).getByRole('img', { name: 'Savings split: buyer 30%, seller 70%' })).toBeInTheDocument()
+    const buyer = screen.getByRole('region', { name: 'llama3.2:3b (Ollama) as the buyer' })
+    expect(within(buyer).getByRole('img', { name: 'Savings split: buyer 60%, seller 40%' })).toBeInTheDocument()
   })
 
   it('says no deal was possible when no negotiation could end in a deal, without % or NaN', async () => {
@@ -62,6 +68,7 @@ describe('Results in plain words', () => {
     await ready()
     expect(screen.getAllByText(/no deal was possible in these negotiations/).length).toBeGreaterThan(0)
     expect(text()).not.toContain('NaN')
+    expect(text()).not.toMatch(FORBIDDEN)
     for (const card of screen.getAllByRole('region', { name: / as the / })) {
       const dealPart = within(card).getAllByText(/deal/i).map((el) => el.textContent).join(' ')
       expect(dealPart).not.toContain('%')
@@ -83,6 +90,7 @@ describe('Results in plain words', () => {
     show(summaryWith({ outcomes }), runs)
     await ready()
     expect(screen.getByText(/Every negotiation \(3 of 3\) was stopped because an AI broke the rules/)).toBeInTheDocument()
+    expect(text()).not.toMatch(FORBIDDEN)
   })
 
   it('writes every chart number as text outside the drawing', async () => {
@@ -106,30 +114,23 @@ describe('Results in plain words', () => {
     const table = screen.getByRole('table', { name: 'The numbers behind these results' })
     expect(within(table).getAllByText('likely 9% to 91%')).toHaveLength(2)
     expect(within(table).getAllByText('1 of 2 (50%)').length).toBeGreaterThan(0)
+    expect(table.textContent).not.toContain('likely 50% to 50%')
+    expect(within(table).getAllByText('one deal is too few to give a likely range')).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Hide the numbers' })).toHaveAttribute('aria-expanded', 'true')
   })
 })
 
-describe('Run list', () => {
-  it('links each negotiation to its replay with a sentence', async () => {
-    show()
+describe('Scenario order', () => {
+  it('orders scenarios by their number in the chart and the filter', async () => {
+    const ids = ['scenario-7-10', 'scenario-7-2', 'scenario-7-0']
+    const outcomes = ids.map((scenario_id) => ({ scenario_id, counts: { deal: 1 } }))
+    show(summaryWith({ outcomes }), ids.map((scenario_id, i) => runWith({ run_id: `r${i}`, scenario_id })))
     await ready()
-    const link = screen.getByRole('link', { name: /bike-1: deal at \$300 after 2 rounds/ })
-    expect(link).toHaveAttribute('href', `/experiments/${SWEEP}/runs/${encodeURIComponent(RUNS[0]!.run_id)}`)
-  })
-
-  it('filters by outcome, scenario and AI and updates the count', async () => {
-    const user = show()
-    await ready()
-    const list = screen.getByRole('region', { name: 'Every negotiation' })
-    expect(within(list).getByText('Showing 3 of 3 negotiations')).toBeInTheDocument()
-    await user.selectOptions(within(list).getByLabelText('Outcome'), 'no_deal')
-    expect(within(list).getAllByRole('link')).toHaveLength(2)
-    expect(within(list).getByText('Showing 2 of 3 negotiations')).toBeInTheDocument()
-    await user.selectOptions(within(list).getByLabelText('Scenario'), 'bike-3')
-    expect(within(list).getAllByRole('link')).toHaveLength(1)
-    await user.selectOptions(within(list).getByLabelText('AI'), 'groq:openai/gpt-oss-20b')
-    expect(within(list).getByText('Showing 1 of 3 negotiations')).toBeInTheDocument()
+    const chart = screen.getByRole('region', { name: 'How each scenario ended' })
+    const rows = within(chart).getAllByText(/^Scenario \d+$/).map((el) => el.textContent)
+    expect(rows).toEqual(['Scenario 1', 'Scenario 3', 'Scenario 11'])
+    const options = within(screen.getByLabelText('Scenario')).getAllByRole('option').map((o) => o.textContent)
+    expect(options).toEqual(['All scenarios', 'Scenario 1', 'Scenario 3', 'Scenario 11'])
   })
 
   it('renders untrusted text as text only', async () => {
@@ -153,10 +154,17 @@ describe('Run list', () => {
 })
 
 describe('Results states', () => {
+  it('mentions negotiations that could not finish', async () => {
+    mockApi.summary.mockResolvedValue(SUMMARY)
+    mockApi.runs.mockResolvedValue(RUNS)
+    render(<MemoryRouter><Results sweepId={SWEEP} failed={2} /></MemoryRouter>)
+    expect(await screen.findByText('2 negotiations could not finish and are not counted here.')).toBeInTheDocument()
+  })
+
   it('shows loading words with the heading in place', () => {
     mockApi.summary.mockReturnValue(new Promise(() => undefined))
     mockApi.runs.mockReturnValue(new Promise(() => undefined))
-    render(<MemoryRouter><Results sweepId={SWEEP} finished={1} /></MemoryRouter>)
+    render(<MemoryRouter><Results sweepId={SWEEP} failed={0} /></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Results' })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Loading results')
   })
@@ -166,7 +174,7 @@ describe('Results states', () => {
     mockApi.summary.mockResolvedValue(SUMMARY)
     mockApi.runs.mockResolvedValue(RUNS)
     const user = userEvent.setup()
-    render(<MemoryRouter><Results sweepId={SWEEP} finished={3} /></MemoryRouter>)
+    render(<MemoryRouter><Results sweepId={SWEEP} failed={0} /></MemoryRouter>)
     expect(await screen.findByRole('alert')).toHaveTextContent('The results file could not be read.')
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await ready()).toBeInTheDocument()

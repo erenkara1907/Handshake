@@ -107,6 +107,7 @@ export interface RunListItem {
   repeat: number
   outcome: Outcome
   price: number | null
+  currency: string
   rounds: number
   reason: string
   buyer_leaked: boolean

@@ -6,6 +6,7 @@ import { OutcomePatterns, OutcomeSwatch } from './OutcomePatterns'
 import {
   OUTCOME_LABEL,
   OUTCOME_ORDER,
+  compareScenarioIds,
   outcomeCountText,
   patternId,
   scenarioLabel,
@@ -88,8 +89,9 @@ function OutcomeTable({ rows, present }: { rows: readonly ScenarioOutcomes[]; pr
   )
 }
 
-export function OutcomeChart({ outcomes }: { outcomes: readonly ScenarioOutcomes[] }) {
+export function OutcomeChart({ outcomes: unordered }: { outcomes: readonly ScenarioOutcomes[] }) {
   const prefix = useId()
+  const outcomes = unordered.toSorted((a, b) => compareScenarioIds(a.scenario_id, b.scenario_id))
   const present = OUTCOME_ORDER.filter((o) => outcomes.some((row) => (row.counts[o] ?? 0) > 0))
   const scale = Math.max(1, ...outcomes.map(scenarioTotal))
   return (

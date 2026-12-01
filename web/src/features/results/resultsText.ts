@@ -2,8 +2,6 @@ import type { Outcome, RunListItem, ScenarioOutcomes } from '../../api/types'
 import { friendlyModelName } from '../../lib/explain'
 import { money } from '../../lib/format'
 
-/** The engine prices every scenario in one currency (scenarios.CURRENCY); the run list does not repeat it. */
-const SCENARIO_CURRENCY = 'USD'
 const SCENARIO_ID = /^scenario-\d+-(\d+)$/
 
 /** Display order for outcomes: closed deals first, rule breaks last. */
@@ -27,6 +25,11 @@ const COUNT_WORDS: Record<Outcome, readonly [string, string]> = {
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
+/** Scenario ids in their natural order ("scenario-7-2" before "scenario-7-10"). */
+export function compareScenarioIds(a: string, b: string): number {
+  return a.localeCompare(b, 'en', { numeric: true })
+}
+
 export function scenarioLabel(id: string): string {
   const match = SCENARIO_ID.exec(id)
   return match ? `Scenario ${Number(match[1]) + 1}` : id
@@ -39,19 +42,47 @@ export function outcomeCountText(outcome: Outcome, count: number): string {
 
 function whatHappened(item: RunListItem): string {
   const rounds = plural(item.rounds, 'round', 'rounds')
-  const price = money(item.price, SCENARIO_CURRENCY)
+  const price = money(item.price, item.currency)
   switch (item.outcome) {
     case 'deal':
       return `deal at ${price} after ${rounds}`
     case 'invalid_deal':
       return `agreed at ${price}, outside the limits, after ${rounds}`
     case 'no_deal':
-      return `one side walked away after ${rounds}`
+      return `${walkedAwaySide(item) ?? 'one side'} walked away after ${rounds}`
     case 'max_rounds':
       return `no agreement within ${rounds}`
     case 'protocol_error':
       return `an AI broke the rules (invalid reply) after ${rounds}`
   }
+}
+
+const WALKED_AWAY = /^(buyer|seller) walked away$/
+const TURN_NOTE = /^turn (\d+): (.*)$/s
+const RULE_BREAKS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^(invalid offer|no valid offer)/, 'the reply was not a valid offer'],
+  [/^timeout after/, 'no reply came in time'],
+  [/^unexpected role/, 'the wrong side replied'],
+  [/^accept with nothing to accept/, 'it accepted before any offer was made'],
+  [/^accepted /, 'it accepted a price that was not on the table'],
+]
+
+function walkedAwaySide(item: RunListItem): string | null {
+  const match = WALKED_AWAY.exec(item.reason)
+  return match ? `the ${match[1]}` : null
+}
+
+/** The referee's reason in plain words, or null when the sentence already says it. Unknown text stays as text. */
+export function refereeNote(item: RunListItem): string | null {
+  const raw = item.reason === '' ? null : `Referee's note: ${item.reason}`
+  if (item.outcome === 'no_deal') return walkedAwaySide(item) === null ? raw : null
+  if (item.outcome !== 'protocol_error') return null
+  const turn = TURN_NOTE.exec(item.reason)
+  const plain = turn && RULE_BREAKS.find(([pattern]) => pattern.test(turn[2] ?? ''))
+  if (!turn || !plain) return raw
+  // Turns alternate and the buyer opens, so odd turns are the buyer's.
+  const side = Number(turn[1]) % 2 === 1 ? 'buyer' : 'seller'
+  return `Turn ${turn[1]}, the ${side}: ${plain[1]}.`
 }
 
 export function runSentence(item: RunListItem): string {

@@ -84,6 +84,7 @@ def test_run_list_item_shape_and_order():
         "repeat": 0,
         "outcome": "deal",
         "price": 90,
+        "currency": "EUR",
         "rounds": 3,
         "reason": "why",
         "buyer_leaked": True,

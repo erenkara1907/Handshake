@@ -4,7 +4,8 @@ import { money, percent, range } from './format'
 const LOW_CONFIDENCE_BELOW = 5
 const PROVIDER_NAMES: Record<string, string> = { groq: 'Groq', ollama: 'Ollama' }
 export const FEW_NEGOTIATIONS_NOTE = 'Few negotiations: treat as a hint'
-const NO_DEAL_POSSIBLE = 'no deal was possible in these negotiations'
+const NO_DEAL_HERE = 'no deal was possible'
+const NO_DEAL_POSSIBLE = `${NO_DEAL_HERE} in these negotiations`
 
 export interface GroupStory {
   title: string
@@ -44,13 +45,25 @@ function lineOf(label: string, rate: number, total: number, ci?: readonly [numbe
   return `${label}: ${countShare(rate, total)}${spread}.`
 }
 
+/** The savings range in words, or a plain reason there is none; '' when it rounds to one value. */
+export function savingsSpread(group: GroupStats): string {
+  if (countOf(group.deal_rate, group.feasible_n) <= 1) return 'one deal is too few to give a likely range'
+  const spread = range(group.surplus_ci)
+  const [lo, hi] = group.surplus_ci ?? [0, 0]
+  return spread === '-' || percent(lo) === percent(hi) ? '' : spread
+}
+
 function savingsLine(group: GroupStats): string {
   if (group.mean_surplus_share === null) {
     return 'No deals were closed, so there are no savings to share.'
   }
-  const spread = range(group.surplus_ci)
-  const tail = spread === '-' ? '' : `, ${spread}`
-  return `Took about ${percent(group.mean_surplus_share)} of the possible savings in the deals it closed${tail}.`
+  const share = percent(group.mean_surplus_share)
+  const spread = savingsSpread(group)
+  if (countOf(group.deal_rate, group.feasible_n) <= 1) {
+    return `Took about ${share} of the possible savings in the one deal it closed; ${spread}.`
+  }
+  const tail = spread === '' ? '' : `, ${spread}`
+  return `Took about ${share} of the possible savings in the deals it closed${tail}.`
 }
 
 export function describeGroup(group: GroupStats): GroupStory {
@@ -113,21 +126,21 @@ function soloSentence(model: string, groups: readonly GroupStats[]): string {
   return `${name} played both sides and closed a deal in ${deals} negotiations where one was possible.`
 }
 
-function sideClause(role: Role, group: GroupStats | undefined): string {
+function sideClause(role: Role, group: GroupStats | undefined, isShort: boolean): string {
+  if (!group) return `it has not played as the ${role} yet`
   const deals = dealsOf(group)
-  return deals === null ? `as the ${role}, ${NO_DEAL_POSSIBLE}` : `as the ${role}, ${deals}`
+  if (deals === null) return `as the ${role}, ${NO_DEAL_HERE}`
+  if (isShort) return `as the ${role}, in ${deals}`
+  return `as the ${role}, it closed a deal in ${deals} negotiations where one was possible`
 }
 
 function modelSentence(model: string, groups: readonly GroupStats[]): string {
-  const name = friendlyModelName(model)
   const buyer = groups.find((g) => g.role === 'buyer')
   const seller = groups.find((g) => g.role === 'seller')
-  const buyerDeals = dealsOf(buyer)
-  const lead =
-    buyerDeals === null
-      ? `As the buyer, ${name} played where ${NO_DEAL_POSSIBLE}`
-      : `As the buyer, ${name} closed a deal in ${buyerDeals} negotiations where one was possible`
-  return `${lead}; ${sideClause('seller', seller)}.`
+  // After a full buyer clause, the seller clause can lean on it ("as the seller, in 5 of 8").
+  const isSellerShort = dealsOf(buyer) !== null
+  const clauses = [sideClause('buyer', buyer, false), sideClause('seller', seller, isSellerShort)]
+  return `${friendlyModelName(model)}: ${clauses.join('; ')}.`
 }
 
 export function summaryParagraph(groups: readonly GroupStats[]): string {

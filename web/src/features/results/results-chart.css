@@ -136,5 +136,4 @@
 .data-table__range {
   display: block;
   color: var(--color-muted);
-  white-space: nowrap;
 }
