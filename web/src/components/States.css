@@ -10,6 +10,14 @@
   background: var(--color-surface-raised);
 }
 
+/* ErrorState wraps its words in the alert; same rhythm as the outer grid. */
+.state__alert {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .state__icon {
   color: var(--color-muted);
 }

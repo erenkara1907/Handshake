@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path'
 /** Vitest runs from web/ (npm scripts); jsdom gives import.meta.url an http scheme. */
 export const SRC_DIR = resolve(process.cwd(), 'src')
 
-const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.css']
+const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.html']
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

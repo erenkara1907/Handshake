@@ -1,14 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { listSourceFiles, readSource } from '../test/sourceFiles'
 import { Badge } from './Badge'
 import { Button } from './Button'
 import { Card } from './Card'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
-import { Layout } from './Layout'
 import { Notice } from './Notice'
 import { ProgressBar } from './ProgressBar'
 import { Spinner } from './Spinner'
@@ -61,6 +58,12 @@ describe('ErrorState', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('The server did not answer.')
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('announces only the words: the retry button sits outside the alert', () => {
+    render(<ErrorState message="The server did not answer." onRetry={vi.fn()} />)
+    expect(within(screen.getByRole('alert')).queryByRole('button')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 })
 
@@ -147,58 +150,5 @@ describe('Spinner', () => {
   it('has a status role with accessible text', () => {
     render(<Spinner label="Loading experiments" />)
     expect(screen.getByRole('status')).toHaveTextContent('Loading experiments')
-  })
-})
-
-describe('Layout', () => {
-  const renderLayout = () =>
-    render(
-      <MemoryRouter initialEntries={['/experiments']}>
-        <Layout><h1>Page</h1></Layout>
-      </MemoryRouter>,
-    )
-
-  it('has a skip link that targets the main landmark', () => {
-    renderLayout()
-    const skip = screen.getByRole('link', { name: 'Skip to content' })
-    const main = screen.getByRole('main')
-    expect(main.id).not.toBe('')
-    expect(skip).toHaveAttribute('href', `#${main.id}`)
-  })
-
-  it('has primary navigation to Home, Experiments, Settings and New experiment', () => {
-    renderLayout()
-    const nav = screen.getByRole('navigation', { name: 'Main' })
-    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
-    expect(within(nav).getByRole('link', { name: 'Experiments' })).toHaveAttribute('href', '/experiments')
-    expect(within(nav).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
-    expect(screen.getByRole('link', { name: 'New experiment' })).toHaveAttribute('href', '/new')
-  })
-
-  it('marks the current page in the navigation', () => {
-    renderLayout()
-    const nav = screen.getByRole('navigation', { name: 'Main' })
-    expect(within(nav).getByRole('link', { name: 'Experiments' })).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
-  })
-
-  it('shows the honesty note in the footer', () => {
-    renderLayout()
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      'These results describe the negotiations that were run. They do not say which AI is stronger.',
-    )
-  })
-})
-
-describe('source hygiene', () => {
-  const FORBIDDEN = ['dangerously' + 'SetInnerHTML', 'inner' + 'HTML', 'ev' + 'al(']
-
-  it('no file under web/src uses raw HTML injection or eval', () => {
-    const files = listSourceFiles()
-    expect(files.length).toBeGreaterThan(10)
-    const offenders = files.flatMap((file) =>
-      FORBIDDEN.filter((needle) => readSource(file).includes(needle)).map((needle) => `${file}: ${needle}`),
-    )
-    expect(offenders).toEqual([])
   })
 })

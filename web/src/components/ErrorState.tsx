@@ -21,10 +21,12 @@ export function ErrorState({
 }: ErrorStateProps) {
   const Heading = headingLevel
   return (
-    <div className="state state--error" role="alert">
-      <Icon name="error" size="lg" className="state__icon" />
-      <Heading className="state__title">{title}</Heading>
-      <p className="state__text text-wrap-anywhere">{message}</p>
+    <div className="state state--error">
+      <div className="state__alert" role="alert">
+        <Icon name="error" size="lg" className="state__icon" />
+        <Heading className="state__title">{title}</Heading>
+        <p className="state__text text-wrap-anywhere">{message}</p>
+      </div>
       <div className="state__action">
         <Button variant="secondary" onClick={onRetry}>{retryLabel}</Button>
       </div>

@@ -13,23 +13,23 @@ const NAV_ITEMS = [
   { to: '/settings', label: 'Settings', end: false },
 ] as const
 
-/** Moves focus to the main region after client-side navigation (not on first load). */
-function useFocusMainOnRouteChange() {
-  const { pathname } = useLocation()
+const NEW_PATH = '/new'
+
+/** Moves focus to the main region after client-side navigation (not on first load, StrictMode-safe). */
+function useFocusMainOnRouteChange(pathname: string) {
   const mainRef = useRef<HTMLElement>(null)
-  const isFirstRender = useRef(true)
+  const shownPath = useRef(pathname)
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
+    if (shownPath.current === pathname) return
+    shownPath.current = pathname
     mainRef.current?.focus()
   }, [pathname])
   return mainRef
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const mainRef = useFocusMainOnRouteChange()
+  const { pathname } = useLocation()
+  const mainRef = useFocusMainOnRouteChange(pathname)
   return (
     <div className="shell">
       <a className="skip-link" href={`#${MAIN_ID}`}>Skip to content</a>
@@ -50,7 +50,9 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
             </ul>
           </nav>
-          <NavLink to="/new" className={buttonClass('primary', 'sm', 'shell__cta')}>New experiment</NavLink>
+          {pathname !== NEW_PATH && (
+            <Link to={NEW_PATH} className={buttonClass('secondary', 'sm', 'shell__cta')}>New experiment</Link>
+          )}
         </div>
       </header>
       <main id={MAIN_ID} ref={mainRef} tabIndex={-1} className="shell__main">

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { RunListItem } from '../../api/types'
 import { Button } from '../../components/Button'
@@ -37,6 +37,22 @@ function countText(onScreen: number, matching: number, total: number): string {
   return matching > onScreen ? `${base}; ${matching} match the filters` : base
 }
 
+/** After "Show more", moves focus to the first newly revealed link so it does not fall to the page. */
+function useRevealFocus(limit: number) {
+  const listRef = useRef<HTMLUListElement>(null)
+  const revealedFrom = useRef<number | null>(null)
+  useEffect(() => {
+    const index = revealedFrom.current
+    if (index === null) return
+    revealedFrom.current = null
+    listRef.current?.querySelectorAll('a')[index]?.focus()
+  }, [limit])
+  const markReveal = (index: number) => {
+    revealedFrom.current = index
+  }
+  return { listRef, markReveal }
+}
+
 export function RunList({ sweepId, runs }: { sweepId: string; runs: readonly RunListItem[] }) {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -45,6 +61,11 @@ export function RunList({ sweepId, runs }: { sweepId: string; runs: readonly Run
   const rest = Math.min(PAGE_SIZE, matching.length - shown.length)
   const showTry = runs.some((item) => item.repeat > 0)
   const isFiltered = filters !== NO_FILTERS
+  const { listRef, markReveal } = useRevealFocus(limit)
+  const showMore = () => {
+    markReveal(shown.length)
+    setLimit((n) => n + PAGE_SIZE)
+  }
   const applyFilters = (next: Filters) => {
     setFilters(next)
     setLimit(PAGE_SIZE)
@@ -62,12 +83,12 @@ export function RunList({ sweepId, runs }: { sweepId: string; runs: readonly Run
           <Button variant="quiet" size="sm" onClick={() => applyFilters(NO_FILTERS)}>Clear filters</Button>
         </div>
       ) : (
-        <ul className="run-list__rows">
+        <ul className="run-list__rows" ref={listRef}>
           {shown.map((item) => <RunRow key={item.run_id} sweepId={sweepId} item={item} showTry={showTry} />)}
         </ul>
       )}
       {rest > 0 && (
-        <Button variant="quiet" size="sm" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+        <Button variant="quiet" size="sm" onClick={showMore}>
           Show {rest} more
         </Button>
       )}
