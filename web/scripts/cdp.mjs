@@ -63,7 +63,8 @@ export async function launch(chromePath = process.env.CHROME_PATH ?? DEFAULT_CHR
   const close = () => {
     socket.close()
     chrome.kill()
-    rmSync(profile, { recursive: true, force: true })
+    // Chrome may still be flushing the profile right after kill(); retry instead of failing.
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
   return { send, on, close }
 }
