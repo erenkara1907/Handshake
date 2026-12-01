@@ -6,6 +6,7 @@ import { ErrorState } from '../components/ErrorState'
 import { Notice } from '../components/Notice'
 import { Spinner } from '../components/Spinner'
 import { STATUS_BADGES, startedAt, sweepTitle } from '../features/experiments/sweepLabels'
+import { FinishedActivity } from '../features/live/FinishedActivity'
 import { LiveProgress } from '../features/live/LiveProgress'
 import { ManageExperiment } from '../features/live/ManageExperiment'
 import { useSweep } from '../features/live/useSweep'
@@ -71,6 +72,7 @@ export function Experiment() {
             // A new key per finished count loads the results again after a resume.
             <Results key={detail.progress.done} sweepId={detail.id} failed={detail.progress.failed} />
           )}
+          {detail.status === 'completed' && <FinishedActivity notices={detail.notices} />}
           {detail.status !== 'running' && (
             <ManageExperiment sweepId={detail.id} onDeleted={() => navigate('/experiments')} />
           )}
