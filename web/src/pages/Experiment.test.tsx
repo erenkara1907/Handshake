@@ -4,12 +4,15 @@ import { ApiError } from '../api/client'
 import { FakeEventSource } from '../test/fakeEventSource'
 import { BASE, META, RUNNING } from '../test/experimentFixtures'
 import { renderPage } from '../test/experimentHarness'
+import { RUNS, SUMMARY } from '../test/resultsFixtures'
 
 const mockApi = vi.hoisted(() => ({
   sweep: vi.fn(),
   stopSweep: vi.fn(),
   resumeSweep: vi.fn(),
   deleteSweep: vi.fn(),
+  summary: vi.fn(),
+  runs: vi.fn(),
 }))
 vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/client')>()),
@@ -18,6 +21,8 @@ vi.mock('../api/client', async (importOriginal) => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockApi.summary.mockResolvedValue(SUMMARY)
+  mockApi.runs.mockResolvedValue(RUNS)
   FakeEventSource.reset()
   vi.stubGlobal('EventSource', FakeEventSource)
 })

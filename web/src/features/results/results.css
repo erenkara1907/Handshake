@@ -1,0 +1,170 @@
+/* Results: summary, side cards, outcome chart, numbers table, negotiation list. */
+
+.results {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.results__lead {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.results__summary {
+  font-size: var(--text-md);
+}
+
+/* The tear-off stub: fine print under a perforated rule. */
+.results__honesty {
+  padding-top: var(--space-2);
+  border-top: var(--border-thick) dashed var(--color-line-strong);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.results__cards {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+
+.model-card__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.model-card__lines {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.model-card__line dt {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.model-card__line dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.model-card__savings {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border-thin) solid var(--color-line);
+}
+
+/* Savings split bar */
+.split {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.split__legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.split__side {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.split__side--this {
+  color: var(--color-ink);
+  font-weight: var(--weight-bold);
+}
+
+.split__key {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.split__key--buyer,
+.split__fill--buyer {
+  background: var(--color-buyer);
+  fill: var(--color-buyer);
+}
+
+.split__key--seller,
+.split__fill--seller {
+  background: var(--color-seller);
+  fill: var(--color-seller);
+}
+
+.split__bar rect {
+  stroke: var(--color-surface-raised);
+  stroke-width: var(--border-thick);
+}
+
+/* Negotiation list */
+.run-list__intro,
+.run-list__count {
+  color: var(--color-muted);
+}
+
+.run-filters {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.run-list__none {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.run-list__rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-thin) solid var(--color-line);
+}
+
+.run-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-thin) solid var(--color-line);
+}
+
+.run-row__icon {
+  margin-top: 0.15rem;
+  color: var(--color-muted);
+}
+
+.run-row--deal .run-row__icon { color: var(--color-good); }
+.run-row--no_deal .run-row__icon,
+.run-row--protocol_error .run-row__icon { color: var(--color-bad); }
+.run-row--invalid_deal .run-row__icon,
+.run-row--max_rounds .run-row__icon { color: var(--color-warn); }
+
+.run-row__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.run-row__link {
+  font-weight: var(--weight-semibold);
+}
+
+.run-row__meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}

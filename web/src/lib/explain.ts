@@ -33,14 +33,15 @@ function countOf(rate: number, total: number): number {
   return Number.isFinite(rate) ? Math.round(rate * total) : 0
 }
 
-function share(rate: number, total: number): string {
+/** "1 of 2 (50%)": the count is rebuilt from the rate, so it never exceeds `total`. */
+export function countShare(rate: number, total: number): string {
   return `${countOf(rate, total)} of ${total} (${percent(Number.isFinite(rate) ? rate : null)})`
 }
 
 function lineOf(label: string, rate: number, total: number, ci?: readonly [number, number]) {
   if (total === 0) return `${label}: no negotiations to count yet.`
   const spread = ci ? `, ${range(ci)}` : ''
-  return `${label}: ${share(rate, total)}${spread}.`
+  return `${label}: ${countShare(rate, total)}${spread}.`
 }
 
 function savingsLine(group: GroupStats): string {
@@ -55,7 +56,7 @@ function savingsLine(group: GroupStats): string {
 export function describeGroup(group: GroupStats): GroupStory {
   const hasFeasible = group.feasible_n > 0
   return {
-    title: `${friendlyModelName(group.model)} as ${roleName(group.role)}`,
+    title: `${friendlyModelName(group.model)} as the ${roleName(group.role)}`,
     dealLine: hasFeasible
       ? lineOf('Closed a deal when one was possible', group.deal_rate, group.feasible_n, group.deal_rate_ci)
       : `Closed a deal when one was possible: ${NO_DEAL_POSSIBLE}.`,
@@ -96,27 +97,37 @@ export function describeOutcome(outcome: Outcome, record: RunRecord): string {
   return zopa > 0 ? `${base}, although a deal was possible.` : `${base}; no deal was possible here.`
 }
 
-interface ModelTotals {
-  deals: number
-  feasible: number
+export const HONESTY_LINE = 'This describes these negotiations only. It does not say which AI is stronger.'
+
+/** "1 of 2" for one side; deal counts are rebuilt from rate times n, so they never exceed n. */
+function dealsOf(group: GroupStats | undefined): string | null {
+  if (!group || group.feasible_n === 0) return null
+  return `${countOf(group.deal_rate, group.feasible_n)} of ${group.feasible_n}`
 }
 
-function totalsByModel(groups: readonly GroupStats[]): Map<string, ModelTotals> {
-  const totals = new Map<string, ModelTotals>()
-  for (const g of groups) {
-    const current = totals.get(g.model) ?? { deals: 0, feasible: 0 }
-    totals.set(g.model, {
-      deals: current.deals + countOf(g.deal_rate, g.feasible_n),
-      feasible: current.feasible + g.feasible_n,
-    })
-  }
-  return totals
-}
-
-function modelSentence(model: string, totals: ModelTotals): string {
+function soloSentence(model: string, groups: readonly GroupStats[]): string {
   const name = friendlyModelName(model)
-  if (totals.feasible === 0) return `${name} played in negotiations where ${NO_DEAL_POSSIBLE}.`
-  return `${name} closed a deal in ${totals.deals} of ${totals.feasible} negotiations where one was possible.`
+  // Playing itself, its buyer and seller groups hold the same negotiations: count them once.
+  const deals = dealsOf(groups.find((g) => g.role === 'buyer') ?? groups[0])
+  if (deals === null) return `${name} played both sides, in negotiations where ${NO_DEAL_POSSIBLE}.`
+  return `${name} played both sides and closed a deal in ${deals} negotiations where one was possible.`
+}
+
+function sideClause(role: Role, group: GroupStats | undefined): string {
+  const deals = dealsOf(group)
+  return deals === null ? `as the ${role}, ${NO_DEAL_POSSIBLE}` : `as the ${role}, ${deals}`
+}
+
+function modelSentence(model: string, groups: readonly GroupStats[]): string {
+  const name = friendlyModelName(model)
+  const buyer = groups.find((g) => g.role === 'buyer')
+  const seller = groups.find((g) => g.role === 'seller')
+  const buyerDeals = dealsOf(buyer)
+  const lead =
+    buyerDeals === null
+      ? `As the buyer, ${name} played where ${NO_DEAL_POSSIBLE}`
+      : `As the buyer, ${name} closed a deal in ${buyerDeals} negotiations where one was possible`
+  return `${lead}; ${sideClause('seller', seller)}.`
 }
 
 export function summaryParagraph(groups: readonly GroupStats[]): string {
@@ -124,14 +135,22 @@ export function summaryParagraph(groups: readonly GroupStats[]): string {
     groups.filter((g) => g.role === role).reduce((sum, g) => sum + g.n, 0)
   const played = Math.max(playedAs('buyer'), playedAs('seller'))
   if (played === 0) return 'No negotiations have finished yet, so there is nothing to describe.'
-  const models = totalsByModel(groups)
-  const sentences = [
-    `These results cover ${played} negotiations between ${models.size} AI${models.size === 1 ? '' : 's'}.`,
-    ...[...models].map(([model, totals]) => modelSentence(model, totals)),
-  ]
+  const models = [...new Set(groups.map((g) => g.model))]
+  const groupsOf = (model: string) => groups.filter((g) => g.model === model)
+  const isNoneFeasible = groups.every((g) => g.feasible_n === 0)
+  const sentences = isNoneFeasible
+    ? [
+        `These results cover ${played} negotiations${models.length === 1 ? '' : ` between ${models.length} AIs`}.`,
+        `In every one, the buyer's top price was below the seller's lowest, so ${NO_DEAL_POSSIBLE}.`,
+      ]
+    : models.length === 1
+      ? [`These results cover ${played} negotiations.`, soloSentence(models[0] ?? '', groups)]
+      : [
+          `These results cover ${played} negotiations between ${models.length} AIs.`,
+          ...models.map((model) => modelSentence(model, groupsOf(model))),
+        ]
   if (groups.some((g) => g.feasible_n < LOW_CONFIDENCE_BELOW)) {
     sentences.push(`${FEW_NEGOTIATIONS_NOTE}.`)
   }
-  sentences.push('This describes these negotiations only. It does not say which AI is stronger.')
   return sentences.join(' ')
 }

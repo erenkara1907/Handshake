@@ -9,7 +9,7 @@ import { STATUS_BADGES, startedAt, sweepTitle } from '../features/experiments/sw
 import { LiveProgress } from '../features/live/LiveProgress'
 import { useSweep } from '../features/live/useSweep'
 import { hasResults } from '../features/results/hasResults'
-import { ResultsPlaceholder } from '../features/results/ResultsPlaceholder'
+import { Results } from '../features/results/Results'
 import { usePageTitle } from './usePageTitle'
 import './pages.css'
 import '../features/live/live.css'
@@ -70,7 +70,7 @@ export function Experiment() {
             onResumed={refresh}
             onDeleted={() => navigate('/experiments')}
           />
-          {hasResults(detail) && <ResultsPlaceholder detail={detail} />}
+          {hasResults(detail) && <Results sweepId={detail.id} finished={detail.progress.done} />}
         </>
       )}
     </div>

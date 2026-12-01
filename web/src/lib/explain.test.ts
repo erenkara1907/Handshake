@@ -5,6 +5,7 @@ import {
   describeOutcome,
   friendlyModelName,
   roleName,
+  HONESTY_LINE,
   summaryParagraph,
 } from './explain'
 
@@ -79,7 +80,7 @@ describe('friendlyModelName and roleName', () => {
 describe('describeGroup', () => {
   it('uses the glossary wording with counts', () => {
     const story = describeGroup(group())
-    expect(story.title).toBe('gpt-oss-20b (Groq) as seller')
+    expect(story.title).toBe('gpt-oss-20b (Groq) as the seller')
     expect(story.dealLine).toContain('Closed a deal when one was possible')
     expect(story.dealLine).toContain('8 of 10')
     expect(story.missedLine).toContain('Walked away or ran out of rounds although a deal existed')
@@ -175,6 +176,35 @@ describe('summaryParagraph', () => {
   it('flags small samples in words', () => {
     const text = summaryParagraph([group({ feasible_n: 3 })])
     expect(text).toContain('Few negotiations: treat as a hint')
+  })
+
+  it('names one AI playing both sides without saying "1 AI"', () => {
+    const solo = [group({ role: 'buyer', feasible_n: 2, deal_rate: 0.5 }), group({ role: 'seller', feasible_n: 2, deal_rate: 0.5 })]
+    const text = summaryParagraph(solo)
+    expect(text).not.toMatch(/\b1 AI/)
+    expect(text).toContain('gpt-oss-20b (Groq) played both sides')
+    expect(text).toContain('1 of 2')
+    expect(text).not.toContain('2 of 4')
+  })
+
+  it('says "between 2 AIs" and keeps counts per side so none exceed the negotiations played', () => {
+    const text = summaryParagraph(groups)
+    expect(text).toContain('24 negotiations between 2 AIs')
+    expect(text).toContain('As the buyer, gpt-oss-20b (Groq) closed a deal in 8 of 10')
+    expect(text).toContain('as the seller, 8 of 10')
+    expect(text).not.toMatch(/of 20/)
+  })
+
+  it('says once that no deal was possible when that held everywhere', () => {
+    const none = groups.map((g) => ({ ...g, feasible_n: 0 }))
+    const text = summaryParagraph(none)
+    expect(text.match(/no deal was possible/g)).toHaveLength(1)
+    expect(text).not.toContain('%')
+  })
+
+  it('leaves the honesty statement to its own line', () => {
+    expect(summaryParagraph(groups)).not.toContain(HONESTY_LINE)
+    expect(HONESTY_LINE).not.toMatch(FORBIDDEN)
   })
 
   it('copes with no results', () => {
