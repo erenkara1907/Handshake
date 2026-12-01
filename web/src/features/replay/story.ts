@@ -3,7 +3,12 @@ import { describeOutcome } from '../../lib/explain'
 import { money } from '../../lib/format'
 import { refereeNote, ruleBreakText, walkedAwaySide } from '../results/resultsText'
 
-export type TurnAction = 'offered' | 'accepted the offer' | 'walked away' | 'sent an invalid reply'
+export type TurnAction =
+  | 'offered'
+  | 'accepted the offer'
+  | 'said yes to a price nobody offered'
+  | 'walked away'
+  | 'sent an invalid reply'
 
 export interface TurnStory {
   who: Role
@@ -30,14 +35,16 @@ function invalidReplyText(error: string | null): string {
   return plain === null ? error : `${capitalize(plain)} (${error}).`
 }
 
-function actionOf(turn: Turn): TurnAction {
+/** An accept only counts when it names the price the other side just put on the table, as the referee checks. */
+function actionOf(turn: Turn, previous?: Turn): TurnAction {
   if (turn.offer === null) return 'sent an invalid reply'
   if (turn.offer.walk_away) return 'walked away'
-  return turn.offer.accept ? 'accepted the offer' : 'offered'
+  if (!turn.offer.accept) return 'offered'
+  return previous?.offer?.price === turn.offer.price ? 'accepted the offer' : 'said yes to a price nobody offered'
 }
 
-export function describeTurn(turn: Turn, scenario: Scenario): TurnStory {
-  const action = actionOf(turn)
+export function describeTurn(turn: Turn, scenario: Scenario, previous?: Turn): TurnStory {
+  const action = actionOf(turn, previous)
   if (turn.offer === null) return { who: turn.role, price: null, action, text: invalidReplyText(turn.error) }
   const price = action === 'walked away' ? null : money(turn.offer.price, scenario.currency)
   return { who: turn.role, price, action, text: turn.offer.message }
@@ -47,7 +54,7 @@ export function describeTurn(turn: Turn, scenario: Scenario): TurnStory {
 export function pricedTurns(turns: readonly Turn[]): PricedTurn[] {
   return turns.flatMap((turn, index) => {
     if (turn.offer === null || turn.offer.walk_away) return []
-    return [{ turn: index + 1, role: turn.role, price: turn.offer.price, action: actionOf(turn) }]
+    return [{ turn: index + 1, role: turn.role, price: turn.offer.price, action: actionOf(turn, turns[index - 1]) }]
   })
 }
 
@@ -71,9 +78,11 @@ function resultSentence(record: RunRecord): string {
       return side === null ? base : base.replace(/^One side/, capitalize(side))
     }
     case 'protocol_error': {
+      // The banner's heading already says the rules were broken; the sentence says what happened next.
       const note = refereeNote(record.verdict)
-      const base = describeOutcome(outcome, record)
-      return note === null ? base : `${base} ${note}`
+      return note === null
+        ? 'The referee stopped the negotiation because a reply broke the rules.'
+        : `The referee stopped the negotiation. ${note}`
     }
     case 'max_rounds':
       return describeOutcome(outcome, record)
@@ -90,7 +99,7 @@ export function announceStep(record: RunRecord, step: number): string {
   const total = record.turns.length
   const turn = record.turns[step]
   if (turn === undefined) return outcomeSentence(record)
-  const story = describeTurn(turn, record.scenario)
+  const story = describeTurn(turn, record.scenario, record.turns[step - 1])
   const price = story.price === null ? '' : ` ${story.price}`
   const line = `Turn ${step + 1} of ${total}: the ${story.who} ${story.action}${price}. "${story.text}"`
   return step >= total - 1 ? `${line} ${outcomeSentence(record)}` : line

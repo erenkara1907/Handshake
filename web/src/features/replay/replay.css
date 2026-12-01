@@ -7,12 +7,7 @@
 }
 
 /* Phone: controls stick to the top while the chat scrolls under them; the chart follows the chat. */
-.replay__panel {
-  display: contents;
-}
-
 .replay-controls {
-  order: 0;
   position: sticky;
   top: 0;
   z-index: var(--z-header);
@@ -36,14 +31,6 @@
 .replay-controls__buttons,
 .replay-controls__hint {
   grid-column: 1 / -1;
-}
-
-.replay__chat {
-  order: 1;
-}
-
-.replay__chart {
-  order: 2;
 }
 
 .replay__chat,
@@ -94,29 +81,32 @@
   }
 }
 
+/* Desktop: chat on the left; controls and chart stay in view on the right, the chart parked just below
+   the controls (their height is measured into --replay-controls-height). DOM order stays controls, chat, chart. */
 @media (min-width: 64rem) {
   .replay {
     grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'chat controls'
+      'chat chart';
     align-items: start;
   }
 
-  .replay__panel {
-    position: sticky;
-    top: var(--space-4);
-    display: grid;
-    gap: var(--space-5);
-    grid-column: 2;
-    grid-row: 1;
-  }
-
   .replay-controls {
-    position: static;
+    grid-area: controls;
+    top: var(--space-4);
     box-shadow: none;
   }
 
   .replay__chat {
-    grid-column: 1;
-    grid-row: 1;
+    grid-area: chat;
+  }
+
+  .replay__chart {
+    position: sticky;
+    top: calc(var(--space-4) + var(--replay-controls-height, 0px) + var(--space-5));
+    grid-area: chart;
   }
 }
 

@@ -4,7 +4,7 @@ import { money } from '../../lib/format'
 import { Disclosure } from '../results/Disclosure'
 import { OffersTable } from './OffersTable'
 import { limitsSentence, pricedTurns, type PricedTurn } from './story'
-import { priceTicks, xScale, yScale, type Box } from './chartScale'
+import { priceTicks, turnLabels, xScale, yScale, type Box } from './chartScale'
 
 const HEIGHT = 260
 const DEFAULT_WIDTH = 560
@@ -151,7 +151,9 @@ export function PriceChart({ record, step, isRevealed }: { record: RunRecord; st
   const all = pricedTurns(record.turns)
   const shown = all.filter((p) => p.turn <= step + 1)
   const box: Box = { width, height: HEIGHT, ...MARGIN }
-  const ticks = priceTicks([...all.map((p) => p.price), scenario.buyer_max, scenario.seller_min])
+  // The axis is sized by public numbers only; the limits join it at the reveal, so it never hints at them.
+  const limits = isRevealed ? [scenario.buyer_max, scenario.seller_min] : []
+  const ticks = priceTicks([...all.map((p) => p.price), scenario.public_listing_price, ...limits])
   const turnCount = Math.max(1, record.turns.length)
   const x = xScale(turnCount, box)
   const y = yScale(ticks, box)
@@ -171,8 +173,8 @@ export function PriceChart({ record, step, isRevealed }: { record: RunRecord; st
               )}
             </g>
           ))}
-          {Array.from({ length: turnCount }, (_, i) => (
-            <text key={i} className="chart__tick" x={x(i + 1)} y={HEIGHT - box.bottom + 18} textAnchor="middle">{i + 1}</text>
+          {turnLabels(turnCount, width - box.left - box.right).map((turn) => (
+            <text key={turn} className="chart__tick" x={x(turn)} y={HEIGHT - box.bottom + 18} textAnchor="middle">{turn}</text>
           ))}
           <text className="chart__axis-name" x={width - box.right} y={HEIGHT - 2} textAnchor="end">Turn</text>
           {isRevealed && <Limits scenario={scenario} y={y} box={box} />}

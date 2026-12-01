@@ -1,6 +1,23 @@
+import { useEffect, useRef } from 'react'
 import { Button } from '../../components/Button'
 import { ProgressBar } from '../../components/ProgressBar'
 import type { Replay } from './useReplay'
+
+/** Publishes the controls' height to the parent as --replay-controls-height, so the chart can park below them. */
+function useHeightVariable() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = ref.current
+    const parent = node?.parentElement
+    if (!node || !parent || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      parent.style.setProperty('--replay-controls-height', `${node.offsetHeight}px`)
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  return ref
+}
 
 /** Step controls: disabled ones stay focusable (aria-disabled) and refuse clicks. */
 export function ReplayControls({ replay, total }: { replay: Replay; total: number }) {
@@ -8,8 +25,9 @@ export function ReplayControls({ replay, total }: { replay: Replay; total: numbe
   const isEmpty = total === 0
   const isFirst = step === 0
   const isLast = step >= last
+  const ref = useHeightVariable()
   return (
-    <div className="replay-controls">
+    <div ref={ref} className="replay-controls">
       <ProgressBar
         value={isEmpty ? 0 : step + 1}
         max={Math.max(total, 1)}

@@ -25,7 +25,7 @@ describe('describeTurn', () => {
 
   it('describes an accepted offer', () => {
     const turn = offerTurn('seller', 300, { accept: true, message: 'Deal.' })
-    expect(describeTurn(turn, DEAL.scenario)).toMatchObject({ action: 'accepted the offer', price: '$300' })
+    expect(describeTurn(turn, DEAL.scenario, offerTurn('buyer', 300))).toMatchObject({ action: 'accepted the offer', price: '$300' })
   })
 
   it('describes walking away without a meaningless price', () => {
@@ -42,6 +42,17 @@ describe('describeTurn', () => {
     const story = describeTurn(errorTurn('seller', 'invalid offer: 1 validation error(s)'), DEAL.scenario)
     expect(story).toMatchObject({ who: 'seller', price: null, action: 'sent an invalid reply' })
     expect(story.text).toBe('The reply was not a valid offer (invalid offer: 1 validation error(s)).')
+  })
+
+  it('does not call a yes to a price nobody offered an accepted offer', () => {
+    const previous = offerTurn('buyer', 300)
+    const turn = offerTurn('seller', 320, { accept: true, message: 'Deal at 320.' })
+    expect(describeTurn(turn, DEAL.scenario, previous)).toMatchObject({
+      action: 'said yes to a price nobody offered',
+      price: '$320',
+    })
+    expect(describeTurn(turn, DEAL.scenario).action).toBe('said yes to a price nobody offered')
+    expect(describeTurn(turn, DEAL.scenario, offerTurn('buyer', 320)).action).toBe('accepted the offer')
   })
 
   it('keeps an unknown error as text', () => {
@@ -74,13 +85,21 @@ describe('outcomeSentence', () => {
 
   it('explains a broken rule in plain words', () => {
     expect(outcomeSentence(PROTOCOL_ERROR)).toBe(
-      `Broke the rules (invalid reply), so the negotiation was stopped. Turn 2, the seller: the reply was not a valid offer. ${LIMITS}`,
+      `The referee stopped the negotiation. Turn 2, the seller: the reply was not a valid offer. ${LIMITS}`,
     )
   })
 
   it('says when no deal was possible at all', () => {
     const record = recordWith(NO_DEAL.turns, NO_DEAL.verdict, { buyer_max: 200, seller_min: 300 })
     expect(outcomeSentence(record)).toMatch(/no deal was possible here/)
+  })
+})
+
+describe('outcomeSentence wording', () => {
+  it('does not repeat the rule-break heading in the sentence', () => {
+    expect(outcomeSentence(PROTOCOL_ERROR)).not.toMatch(/Broke the rules/)
+    const unknown = recordWith(PROTOCOL_ERROR.turns, { ...PROTOCOL_ERROR.verdict, reason: '' })
+    expect(outcomeSentence(unknown)).toMatch(/^The referee stopped the negotiation because a reply broke the rules\./)
   })
 })
 

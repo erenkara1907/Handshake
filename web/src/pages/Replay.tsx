@@ -29,18 +29,16 @@ function ReplayView({ record }: { record: RunRecord }) {
   const isRevealed = replay.step === replay.last
   return (
     <div className="replay">
-      <div className="replay__panel">
-        <ReplayControls replay={replay} total={record.turns.length} />
-        <section className="replay__chart" aria-labelledby="replay-chart-title">
-          <h2 id="replay-chart-title" className="replay__heading">Price over time</h2>
-          <PriceChart record={record} step={replay.step} isRevealed={isRevealed} />
-        </section>
-      </div>
+      <ReplayControls replay={replay} total={record.turns.length} />
       <section className="replay__chat" aria-labelledby="replay-chat-title">
         <h2 id="replay-chat-title" className="replay__heading">What they said</h2>
         <Conversation turns={record.turns} scenario={record.scenario} step={replay.step}>
           {isRevealed && <OutcomeBanner record={record} />}
         </Conversation>
+      </section>
+      <section className="replay__chart" aria-labelledby="replay-chart-title">
+        <h2 id="replay-chart-title" className="replay__heading">Price over time</h2>
+        <PriceChart record={record} step={replay.step} isRevealed={isRevealed} />
       </section>
       <p className="visually-hidden replay__announce" aria-live="polite">{announceStep(record, replay.step)}</p>
     </div>
@@ -89,7 +87,7 @@ export function Replay() {
       {resource.status === 'error' && !resource.isNotFound && (
         <ErrorState title="This negotiation did not load" message={resource.message} onRetry={reload} />
       )}
-      {resource.status === 'ready' && <ReplayView record={resource.data} />}
+      {resource.status === 'ready' && <ReplayView key={resource.data.run_id} record={resource.data} />}
     </div>
   )
 }

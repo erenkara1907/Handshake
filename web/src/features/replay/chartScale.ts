@@ -47,3 +47,19 @@ export function xScale(turnCount: number, box: Box): (turn: number) => number {
   if (turnCount <= 1) return () => box.left + plot / 2
   return (turn) => box.left + ((turn - 1) / (turnCount - 1)) * plot
 }
+
+/** Below this many pixels between neighbouring turn labels they start to touch. */
+const MIN_LABEL_GAP = 22
+
+/** Turn numbers to label on the x-axis: all when they fit, otherwise every nth plus the first and last. */
+export function turnLabels(turnCount: number, plotWidth: number): number[] {
+  if (turnCount <= 1) return [1]
+  const gap = plotWidth / (turnCount - 1)
+  const every = Math.max(1, Math.ceil(MIN_LABEL_GAP / gap))
+  const turns: number[] = []
+  for (let turn = 1; turn <= turnCount; turn += every) turns.push(turn)
+  const lastShown = turns.at(-1) ?? 1
+  if (lastShown === turnCount) return turns
+  const isCrowded = (turnCount - lastShown) * gap < MIN_LABEL_GAP
+  return [...(isCrowded && turns.length > 1 ? turns.slice(0, -1) : turns), turnCount]
+}

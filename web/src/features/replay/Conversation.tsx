@@ -5,6 +5,7 @@ import { describeTurn, type TurnAction } from './story'
 
 const ACTION_ICON: Partial<Record<TurnAction, IconName>> = {
   'accepted the offer': 'check',
+  'said yes to a price nobody offered': 'warn',
   'walked away': 'cross',
   'sent an invalid reply': 'error',
 }
@@ -17,13 +18,14 @@ function prefersReducedMotion(): boolean {
 
 interface BubbleProps {
   turn: Turn
+  previous?: Turn
   index: number
   scenario: Scenario
   isLatest: boolean
 }
 
-function Bubble({ turn, index, scenario, isLatest }: BubbleProps) {
-  const story = describeTurn(turn, scenario)
+function Bubble({ turn, previous, index, scenario, isLatest }: BubbleProps) {
+  const story = describeTurn(turn, scenario, previous)
   const icon = ACTION_ICON[story.action]
   const isInvalid = story.action === 'sent an invalid reply'
   return (
@@ -78,7 +80,7 @@ export function Conversation({ turns, scenario, step, children }: ConversationPr
       ) : (
         <ol className="chat" aria-label="Conversation">
           {shown.map((turn, index) => (
-            <Bubble key={index} turn={turn} index={index} scenario={scenario} isLatest={index === step} />
+            <Bubble key={index} turn={turn} previous={turns[index - 1]} index={index} scenario={scenario} isLatest={index === step} />
           ))}
         </ol>
       )}
