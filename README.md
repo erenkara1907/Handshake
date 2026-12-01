@@ -7,7 +7,7 @@ Two LLM agents built on different frameworks (a Google ADK buyer and a Pydantic 
 
 ## Live demo
 
-DEMO_URL_PLACEHOLDER
+**Try it: [https://handshake-pink-pi.vercel.app](https://handshake-pink-pi.vercel.app)**
 
 A read-only build of the web app with **sample data**. It shows the pages (experiment list, results, replays) for two made-up experiments: one finished, with every outcome, and one stopped part way. It is not real model output, it has no server behind it, and nothing in it runs a negotiation, calls an AI or spends any API quota. Start, stop, resume and delete are refused with a note. To run real experiments, install Handshake as below.
 
@@ -17,10 +17,9 @@ The demo is built with `cd web && npm run build:demo` (output `web/dist-demo/`, 
 
 Not published to PyPI. Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
-<!-- PLACEHOLDER: replace <repository-url> with the real repository URL once one exists. -->
 
 ```
-git clone <repository-url> handshake
+git clone git@github.com:erenkara1907/Handshake.git handshake
 cd handshake
 uv sync
 uv run handshake run --config handshake.example.toml --out runs.jsonl
@@ -63,8 +62,7 @@ cd web && npm run typecheck && npm test && npm run build && npm run build:demo  
 
 ## Sample output
 
-<!-- PLACEHOLDER: link to a published sample run and hosted replay site. None exists yet. -->
-*Sample output link coming*
+The hosted demo ([https://handshake-pink-pi.vercel.app](https://handshake-pink-pi.vercel.app)) shows a finished and a stopped sample experiment with results and turn-by-turn replays. The data is made up; run Handshake yourself for real model output.
 
 ## How it works
 
