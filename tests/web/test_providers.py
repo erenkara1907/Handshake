@@ -147,3 +147,65 @@ async def test_ollama_unknown_details_shape_keeps_the_model():
     async with _client(_json_handler(ollama=payload)) as client:
         catalog = await fetch_models({}, client)
     assert catalog.ollama.models == ["odd:1", "odd:2", "odd:3", "plain:latest"]
+
+
+SHOW_URL = "http://localhost:11434/api/show"
+
+
+def _show_handler(tags: dict, capabilities: dict, seen: list | None = None):
+    """Ollama stub: /api/tags lists models, /api/show answers per model name."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url == OLLAMA_URL:
+            return httpx.Response(200, json=tags)
+        if url == SHOW_URL:
+            import json
+
+            name = json.loads(request.content)["model"]
+            if seen is not None:
+                seen.append(name)
+            if name not in capabilities:
+                raise httpx.ConnectError("down", request=request)
+            return httpx.Response(200, json=capabilities[name])
+        raise httpx.ConnectError("down", request=request)
+
+    return handler
+
+
+async def test_ollama_models_without_tool_support_are_left_out():
+    tags = {"models": [{"name": "llama3.2:latest"}, {"name": "gemma3:4b"}]}
+    caps = {
+        "llama3.2:latest": {"capabilities": ["completion", "tools"]},
+        "gemma3:4b": {"capabilities": ["completion", "vision"]},
+    }
+    async with _client(_show_handler(tags, caps)) as client:
+        catalog = await fetch_models({}, client)
+    assert catalog.ollama.models == ["llama3.2:latest"]
+
+
+async def test_ollama_unknown_capability_answers_keep_the_model():
+    tags = {"models": [{"name": "a:1"}, {"name": "b:1"}, {"name": "c:1"}, {"name": "d:1"}]}
+    caps = {
+        "a:1": {"capabilities": "tools"},
+        "b:1": {"no": "capabilities"},
+        "c:1": {"capabilities": [7, None]},
+        # d:1 -> /api/show unreachable
+    }
+    async with _client(_show_handler(tags, caps)) as client:
+        catalog = await fetch_models({}, client)
+    assert catalog.ollama.models == ["a:1", "b:1", "c:1", "d:1"]
+
+
+async def test_ollama_capabilities_are_asked_once_per_model_and_not_for_embeddings():
+    tags = {
+        "models": [
+            {"name": "llama3.2:latest"},
+            {"name": "mxbai-embed-large:latest", "details": {"family": "bert"}},
+        ]
+    }
+    caps = {"llama3.2:latest": {"capabilities": ["completion", "tools"]}}
+    asked: list[str] = []
+    async with _client(_show_handler(tags, caps, asked)) as client:
+        await fetch_models({}, client)
+    assert asked == ["llama3.2:latest"]

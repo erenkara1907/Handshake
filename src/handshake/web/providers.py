@@ -11,6 +11,8 @@ import httpx
 from pydantic import BaseModel, ConfigDict
 
 OLLAMA_TAGS_URL = "http://localhost:11434/api/tags"
+OLLAMA_SHOW_URL = "http://localhost:11434/api/show"
+OLLAMA_TOOLS_CAPABILITY = "tools"
 GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
 GROQ_KEY_ENV = "GROQ_API_KEY"
 REQUEST_TIMEOUT_S = 3.0
@@ -78,12 +80,35 @@ def _ollama_embedding_names(payload: object) -> set[str]:
     return found
 
 
+async def _lacks_tool_support(client: httpx.AsyncClient, name: str) -> bool:
+    """True only when Ollama positively reports capabilities without "tools".
+
+    The seller agent answers through a tool call, so such a model fails every request with a
+    400. Any doubt (unreachable, odd shape, no capability list) keeps the model listed.
+    """
+    try:
+        response = await client.post(
+            OLLAMA_SHOW_URL, json={"model": name}, timeout=REQUEST_TIMEOUT_S
+        )
+        response.raise_for_status()
+        body = response.json()
+    except (httpx.HTTPError, ValueError):
+        return False
+    capabilities = body.get("capabilities") if isinstance(body, dict) else None
+    if not isinstance(capabilities, list):
+        return False
+    labels = [c for c in capabilities if isinstance(c, str)]
+    return bool(labels) and OLLAMA_TOOLS_CAPABILITY not in labels
+
+
 async def _ollama(client: httpx.AsyncClient) -> OllamaCatalog:
     try:
         payload = await _get_json(client, OLLAMA_TAGS_URL, {})
         embedding = _ollama_embedding_names(payload)
         names = [n for n in _names(payload, "models", "name") if n not in embedding]
-        return OllamaCatalog(reachable=True, models=names)
+        without_tools = await asyncio.gather(*(_lacks_tool_support(client, n) for n in names))
+        usable = [n for n, lacking in zip(names, without_tools, strict=True) if not lacking]
+        return OllamaCatalog(reachable=True, models=usable)
     except (httpx.HTTPError, ValueError, KeyError):
         return OllamaCatalog(reachable=False, models=[])
 
