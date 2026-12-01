@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import os
-import tempfile
 import threading
 import tomllib
 import webbrowser
@@ -19,8 +18,9 @@ from handshake.logging_setup import configure_logging
 from handshake.records import read_records
 from handshake.runner import RunSpec, build_specs, run_all
 from handshake.scenarios import generate_scenarios
-from handshake.site_server import LOCAL_HOST, make_server, prepare_site, summary_json
+from handshake.seller_server import LOCAL_HOST
 from handshake.stats import GroupStats, aggregate
+from handshake.summary import summary_json
 from handshake.web.app_factory import DEFAULT_STATIC_DIR, build_app, validate_dev_origin
 
 logger = logging.getLogger(__name__)
@@ -141,36 +141,6 @@ def report(
     if json_out is not None:
         json_out.parent.mkdir(parents=True, exist_ok=True)
         json_out.write_text(summary_json(records), encoding="utf-8")
-
-
-@app.command()
-def serve(
-    runs: Annotated[Path, typer.Argument(help="JSONL results file.")],
-    port: Annotated[int, typer.Option(help="Port to listen on.")] = DEFAULT_PORT,
-    open_browser: Annotated[
-        bool, typer.Option("--open/--no-open", help="Open the page in a browser.")
-    ] = True,
-) -> None:
-    """Serve the replay site for RUNS at http://127.0.0.1:PORT (Ctrl-C to stop)."""
-    with tempfile.TemporaryDirectory() as tmp:
-        try:
-            prepare_site(runs, Path(tmp))
-        except (ValueError, FileNotFoundError) as error:
-            raise _fail(str(error)) from error
-        try:
-            server = make_server(Path(tmp), port)
-        except OSError as error:
-            raise _fail(f"cannot listen on port {port}: {error}") from error
-        url = f"http://{LOCAL_HOST}:{server.server_address[1]}/"
-        typer.echo(f"serving {runs} at {url}  (Ctrl-C to stop)")
-        if open_browser:
-            webbrowser.open(url)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            typer.echo("stopped")
-        finally:
-            server.server_close()
 
 
 @app.command()
