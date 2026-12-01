@@ -15,6 +15,8 @@ GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
 GROQ_KEY_ENV = "GROQ_API_KEY"
 REQUEST_TIMEOUT_S = 3.0
 NON_CHAT_MARKERS = ("whisper", "orpheus", "prompt-guard", "safeguard", "tts")
+OLLAMA_EMBED_MARKER = "embed"
+OLLAMA_EMBED_FAMILIES = frozenset({"bert", "nomic-bert"})
 
 
 class OllamaCatalog(BaseModel):
@@ -58,10 +60,30 @@ def _is_chat_model(model_id: str) -> bool:
     return not any(marker in model_id for marker in NON_CHAT_MARKERS)
 
 
+def _ollama_embedding_names(payload: object) -> set[str]:
+    """Names of embedding-only models; an entry of unknown shape is kept (not listed here)."""
+    items = payload.get("models") if isinstance(payload, dict) else None
+    found: set[str] = set()
+    for item in items if isinstance(items, list) else []:
+        name = item.get("name") if isinstance(item, dict) else None
+        if not isinstance(name, str):
+            continue
+        details = item.get("details")
+        details = details if isinstance(details, dict) else {}
+        families = details.get("families")
+        raw = [details.get("family"), *(families if isinstance(families, list) else [])]
+        labels = {label for label in raw if isinstance(label, str)}
+        if OLLAMA_EMBED_MARKER in name.lower() or labels & OLLAMA_EMBED_FAMILIES:
+            found.add(name)
+    return found
+
+
 async def _ollama(client: httpx.AsyncClient) -> OllamaCatalog:
     try:
         payload = await _get_json(client, OLLAMA_TAGS_URL, {})
-        return OllamaCatalog(reachable=True, models=_names(payload, "models", "name"))
+        embedding = _ollama_embedding_names(payload)
+        names = [n for n in _names(payload, "models", "name") if n not in embedding]
+        return OllamaCatalog(reachable=True, models=names)
     except (httpx.HTTPError, ValueError, KeyError):
         return OllamaCatalog(reachable=False, models=[])
 

@@ -118,3 +118,32 @@ async def test_providers_fetch_concurrently():
         catalog = await fetch_models({"GROQ_API_KEY": KEY}, client)
     assert sorted(started) == sorted([GROQ_URL, OLLAMA_URL])
     assert catalog.ollama.reachable is True
+
+
+async def test_ollama_embedding_models_are_left_out():
+    payload = {
+        "models": [
+            {"name": "llama3.2:3b", "details": {"family": "llama", "families": ["llama"]}},
+            {"name": "mxbai-embed-large:latest", "details": {"family": "bert"}},
+            {"name": "nomic-text:v1", "details": {"family": "nomic-bert"}},
+            {"name": "all-minilm:latest", "details": {"families": ["bert"]}},
+            {"name": "my-embed-thing"},
+        ]
+    }
+    async with _client(_json_handler(ollama=payload)) as client:
+        catalog = await fetch_models({}, client)
+    assert catalog.ollama.models == ["llama3.2:3b"]
+
+
+async def test_ollama_unknown_details_shape_keeps_the_model():
+    payload = {
+        "models": [
+            {"name": "odd:1", "details": "not a dict"},
+            {"name": "odd:2", "details": {"family": 7, "families": "bert"}},
+            {"name": "odd:3", "details": {"family": ["x"], "families": [{"a": 1}, None]}},
+            {"name": "plain:latest"},
+        ]
+    }
+    async with _client(_json_handler(ollama=payload)) as client:
+        catalog = await fetch_models({}, client)
+    assert catalog.ollama.models == ["odd:1", "odd:2", "odd:3", "plain:latest"]
