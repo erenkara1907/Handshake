@@ -110,7 +110,7 @@ describe('Experiment after it ended', () => {
 
 describe('Experiment loading and failure', () => {
   it('shows a not found state for an unknown id', async () => {
-    mockApi.sweep.mockRejectedValue(new ApiError(404, 'sweep not found'))
+    mockApi.sweep.mockRejectedValue(new ApiError(404, 'experiment not found'))
     renderPage()
     expect(await screen.findByRole('heading', { level: 1, name: 'Experiment not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See all experiments' })).toHaveAttribute('href', '/experiments')

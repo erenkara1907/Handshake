@@ -5,7 +5,7 @@ import { buttonClass } from './buttonClass'
 import './Layout.css'
 
 export const MAIN_ID = 'main'
-export const HONESTY_NOTE = 'Results describe these negotiations only; they are not a ranking of AI models.'
+export const HONESTY_NOTE = 'These results describe the negotiations that were run. They do not say which AI is stronger.'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },

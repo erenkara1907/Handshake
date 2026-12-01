@@ -21,7 +21,7 @@ BODY = {
     "repeats": 1,
 }
 UNKNOWN_ID = "abcdef123456"
-BUSY = {"detail": "a sweep is already running"}
+BUSY = {"detail": "another experiment is already running"}
 
 
 async def _start(client: httpx.AsyncClient, body: dict[str, Any] = BODY) -> httpx.Response:
@@ -102,7 +102,7 @@ async def test_stop_and_resume_roundtrip(
     assert resumed.status_code == 200 and resumed.json()["status"] == "running"
     assert busy.status_code == 409 and busy.json() == BUSY
     assert complete.status_code == 409
-    assert complete.json() == {"detail": "this sweep is already complete"}
+    assert complete.json() == {"detail": "this experiment is already complete"}
 
 
 async def test_stop_and_resume_unknown_sweep_are_404(client: httpx.AsyncClient) -> None:
@@ -110,7 +110,7 @@ async def test_stop_and_resume_unknown_sweep_are_404(client: httpx.AsyncClient) 
     resume = await client.post("/api/sweeps/not-an-id/resume", headers=HEADERS)
 
     assert stop.status_code == resume.status_code == 404
-    assert stop.json() == {"detail": "sweep not found"}
+    assert stop.json() == {"detail": "experiment not found"}
 
 
 async def test_delete_running_is_409_and_finished_is_204_and_removes_files(
@@ -124,7 +124,7 @@ async def test_delete_running_is_409_and_finished_is_204_and_removes_files(
     missing = await client.delete(f"/api/sweeps/{sweep_id}", headers=HEADERS)
 
     assert running.status_code == 409
-    assert running.json() == {"detail": "stop the sweep before deleting it"}
+    assert running.json() == {"detail": "stop the experiment before deleting it"}
     assert deleted.status_code == 204
     assert not (tmp_path / "sweeps" / sweep_id).exists()
     assert missing.status_code == 404

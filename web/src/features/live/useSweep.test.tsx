@@ -98,7 +98,7 @@ describe('useSweep', () => {
   })
 
   it('reports a missing sweep as not found', async () => {
-    mockApi.sweep.mockRejectedValue(new ApiError(404, 'sweep not found'))
+    mockApi.sweep.mockRejectedValue(new ApiError(404, 'experiment not found'))
     const { result } = renderHook(() => useSweep('nope'))
     await waitFor(() => expect(result.current.error).not.toBeNull())
     expect(result.current.error?.isNotFound).toBe(true)

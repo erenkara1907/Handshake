@@ -11,9 +11,9 @@ from handshake.web.models import SweepConfig
 from handshake.web.providers import GROQ_KEY_ENV
 from handshake.web.store import SweepStore
 
-BUSY_DETAIL = "a sweep is already running"
-COMPLETE_DETAIL = "this sweep is already complete"
-RUNNING_DELETE_DETAIL = "stop the sweep before deleting it"
+BUSY_DETAIL = "another experiment is already running"
+COMPLETE_DETAIL = "this experiment is already complete"
+RUNNING_DELETE_DETAIL = "stop the experiment before deleting it"
 GROQ_KEY_DETAIL = "groq models need GROQ_API_KEY in .env"
 _STATUS_CREATED = 201
 _STATUS_NO_CONTENT = 204

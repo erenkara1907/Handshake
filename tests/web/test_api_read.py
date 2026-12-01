@@ -18,7 +18,7 @@ from handshake.web.store import SweepStore
 
 PORT = 8765
 KEY = "gsk_TESTSECRET123"
-NOT_FOUND = {"detail": "sweep not found"}
+NOT_FOUND = {"detail": "experiment not found"}
 MODELS = [
     ModelConfig(provider="groq", model="openai/gpt-oss-20b"),
     ModelConfig(provider="ollama", model="m2"),

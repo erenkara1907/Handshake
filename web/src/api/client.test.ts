@@ -99,11 +99,11 @@ describe('writes', () => {
 
 describe('errors', () => {
   it('turns a non-2xx response into ApiError with status and detail', async () => {
-    const { api } = setup(jsonResponse({ detail: 'a sweep is already running' }, 409))
+    const { api } = setup(jsonResponse({ detail: 'another experiment is already running' }, 409))
     const error = await api.startSweep({ models: [] }).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect((error as ApiError).status).toBe(409)
-    expect((error as ApiError).message).toBe('a sweep is already running')
+    expect((error as ApiError).message).toBe('another experiment is already running')
   })
 
   it('joins FastAPI validation errors into one message', async () => {
@@ -129,7 +129,7 @@ describe('errors', () => {
   })
 
   it('has no fields when the detail is a plain string', async () => {
-    const { api } = setup(jsonResponse({ detail: 'a sweep is already running' }, 409))
+    const { api } = setup(jsonResponse({ detail: 'another experiment is already running' }, 409))
     const error = (await api.startSweep({ models: [] }).catch((e: unknown) => e)) as ApiError
     expect(error.fields).toEqual([])
   })

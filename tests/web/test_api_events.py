@@ -85,7 +85,7 @@ async def test_events_unknown_sweep_is_404(client: httpx.AsyncClient) -> None:
         response = await client.get(f"/api/sweeps/{sweep_id}/events")
 
         assert response.status_code == 404
-        assert response.json() == {"detail": "sweep not found"}
+        assert response.json() == {"detail": "experiment not found"}
 
 
 async def test_events_stream_starts_with_snapshot_then_progress_then_status(

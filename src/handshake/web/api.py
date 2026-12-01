@@ -17,7 +17,7 @@ from handshake.web.sse import SSE_KEEPALIVE_S, build_events_router
 from handshake.web.static import install_static
 from handshake.web.store import SweepNotFound, SweepStore
 
-SWEEP_NOT_FOUND = "sweep not found"
+SWEEP_NOT_FOUND = "experiment not found"
 _STATUS_NOT_FOUND = 404
 
 

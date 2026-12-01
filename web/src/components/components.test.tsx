@@ -185,7 +185,7 @@ describe('Layout', () => {
   it('shows the honesty note in the footer', () => {
     renderLayout()
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      'Results describe these negotiations only; they are not a ranking of AI models.',
+      'These results describe the negotiations that were run. They do not say which AI is stronger.',
     )
   })
 })

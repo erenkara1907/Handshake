@@ -99,14 +99,14 @@ describe('NewExperiment: starting', () => {
     expect(mockApi.startSweep).toHaveBeenCalledTimes(1)
   })
 
-  it('a 409 says a sweep is already running and links to it', async () => {
-    mockApi.startSweep.mockRejectedValue(new ApiError(409, 'a sweep is already running'))
+  it('a 409 says an experiment is already running and links to it', async () => {
+    mockApi.startSweep.mockRejectedValue(new ApiError(409, 'another experiment is already running'))
     const user = renderStart(mockApi)
     await toReview(user)
     mockApi.status.mockResolvedValue({ ...STATUS, active_sweep_id: 'fedcba987654' })
     await user.click(screen.getByRole('button', { name: 'Start the experiment' }))
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('A sweep is already running')
+    expect(alert).toHaveTextContent('An experiment is already running')
     expect(await within(alert).findByRole('link', { name: /running experiment/i })).toHaveAttribute(
       'href',
       '/experiments/fedcba987654',

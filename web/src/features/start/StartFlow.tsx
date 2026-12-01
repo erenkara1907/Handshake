@@ -12,7 +12,7 @@ import { STEP_HEADINGS, useStartFlow, type StartFlow as Flow, type StepId } from
 import './start.css'
 import './fields.css'
 
-const BUSY_LEAD = 'A sweep is already running.'
+const BUSY_LEAD = 'An experiment is already running.'
 const NOT_STARTED = 'The experiment could not start'
 
 /** Moves focus to the step heading whenever the step changes (not on first render, StrictMode-safe). */

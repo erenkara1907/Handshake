@@ -41,7 +41,7 @@ describe('routes', () => {
   })
 
   it('treats an id with markup as plain text: not found, nothing injected', async () => {
-    mockSweep.mockRejectedValueOnce(new ApiError(404, 'sweep not found'))
+    mockSweep.mockRejectedValueOnce(new ApiError(404, 'experiment not found'))
     const id = '<img src=x onerror=alert(1)>'
     renderAt(`/experiments/${encodeURIComponent(id)}`)
     expect(await screen.findByRole('heading', { level: 1, name: 'Experiment not found' })).toBeInTheDocument()
