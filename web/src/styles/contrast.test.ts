@@ -5,53 +5,53 @@ import { readSource } from '../test/sourceFiles'
 const TEXT = 4.5
 const UI = 3
 
-/** Every foreground/background pair the components use. Keep in sync with DESIGN.md. */
-const PAIRS: ReadonlyArray<readonly [fg: string, bg: string, min: number]> = [
-  ['color-ink', 'color-surface', TEXT],
-  ['color-ink', 'color-surface-raised', TEXT],
-  ['color-ink', 'color-surface-sunken', TEXT],
-  ['color-muted', 'color-surface', TEXT],
-  ['color-muted', 'color-surface-raised', TEXT],
-  ['color-muted', 'color-surface-sunken', TEXT],
-  ['color-accent', 'color-surface', TEXT],
-  ['color-accent', 'color-surface-raised', TEXT],
-  ['color-accent-ink', 'color-accent', TEXT],
-  ['color-accent-ink', 'color-accent-hover', TEXT],
-  ['color-accent', 'color-accent-soft', TEXT],
-  ['color-ink', 'color-accent-soft', TEXT],
-  ['color-muted', 'color-accent-soft', TEXT],
-  ['color-ink', 'color-mark', TEXT],
-  ['color-good', 'color-surface-raised', TEXT],
-  ['color-good', 'color-good-soft', TEXT],
-  ['color-bad', 'color-surface-raised', TEXT],
-  ['color-bad', 'color-bad-soft', TEXT],
-  ['color-bad-ink', 'color-bad', TEXT],
-  ['color-warn', 'color-surface-raised', TEXT],
-  ['color-warn', 'color-warn-soft', TEXT],
-  ['color-info', 'color-surface-raised', TEXT],
-  ['color-info', 'color-info-soft', TEXT],
-  ['color-ink', 'color-good-soft', TEXT],
-  ['color-ink', 'color-bad-soft', TEXT],
-  ['color-ink', 'color-warn-soft', TEXT],
-  ['color-ink', 'color-info-soft', TEXT],
-  ['color-buyer', 'color-surface', TEXT],
-  ['color-buyer', 'color-surface-raised', TEXT],
-  ['color-seller', 'color-surface', TEXT],
-  ['color-seller', 'color-surface-raised', TEXT],
-  ['color-ink', 'color-buyer-soft', TEXT],
-  ['color-ink', 'color-seller-soft', TEXT],
-  ['color-muted', 'color-buyer-soft', TEXT],
-  ['color-muted', 'color-seller-soft', TEXT],
-  ['color-line-strong', 'color-surface', UI],
-  ['color-line-strong', 'color-surface-raised', UI],
-  ['color-focus', 'color-surface', UI],
-  ['color-focus', 'color-surface-raised', UI],
-  ['color-accent', 'color-surface-sunken', UI],
-  ['color-buyer', 'color-surface-sunken', UI],
-  ['color-seller', 'color-surface-sunken', UI],
-]
+type Pair = readonly [fg: string, bg: string, min: number]
 
 const themes = parseThemes(readSource('styles/tokens-color.css'))
+const COLOR_TOKENS = Object.keys(themes.light).filter((name) => name.startsWith('color-'))
+
+/**
+ * Pairs are derived from the token names, so a new token joins the checks by its name:
+ * text colours on every paper; `X` on `X-soft`; ink and muted on every `-soft`;
+ * `X-ink` on `X` and `X-hover`; ink on the highlighter; control edges and focus on paper.
+ */
+const TEXT_COLORS = ['ink', 'muted', 'accent', 'good', 'bad', 'warn', 'info', 'buyer', 'seller']
+const PAPERS = ['surface', 'surface-raised', 'surface-sunken']
+const UI_EDGES = ['line-strong', 'focus']
+/** Never carries meaning on its own (DESIGN.md): decorative dividers and the overlay scrim. */
+const DECORATIVE = ['line', 'scrim']
+
+const token = (name: string) => `color-${name}`
+const bare = (name: string) => name.replace(/^color-/, '')
+const softs = COLOR_TOKENS.map(bare).filter((name) => name.endsWith('-soft'))
+const inks = COLOR_TOKENS.map(bare).filter((name) => name.endsWith('-ink'))
+const exists = (name: string) => COLOR_TOKENS.includes(token(name))
+
+function derivePairs(): Pair[] {
+  const pairs: Array<[string, string, number]> = []
+  for (const fg of TEXT_COLORS) for (const bg of PAPERS) pairs.push([fg, bg, TEXT])
+  for (const soft of softs) {
+    const base = soft.slice(0, -'-soft'.length)
+    for (const fg of new Set([base, 'ink', 'muted'])) pairs.push([fg, soft, TEXT])
+  }
+  for (const ink of inks) {
+    const base = ink.slice(0, -'-ink'.length)
+    for (const bg of [base, `${base}-hover`].filter(exists)) pairs.push([ink, bg, TEXT])
+  }
+  pairs.push(['ink', 'mark', TEXT])
+  for (const edge of UI_EDGES) for (const bg of PAPERS) pairs.push([edge, bg, UI])
+  return pairs.map(([fg, bg, min]) => [token(fg), token(bg), min] as const)
+}
+
+const PAIRS = derivePairs()
+
+describe('pair derivation', () => {
+  it('classifies every colour token, so none escapes the contrast checks', () => {
+    const used = new Set(PAIRS.flatMap(([fg, bg]) => [fg, bg]))
+    const unchecked = COLOR_TOKENS.filter((name) => !used.has(name) && !DECORATIVE.includes(bare(name)))
+    expect(unchecked).toEqual([])
+  })
+})
 
 describe.each([
   ['light', themes.light],

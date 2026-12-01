@@ -17,7 +17,7 @@
   --color-ink: #15203A;
   --color-muted: #4B5670;
   --color-line: #D3D9E2;
-  --color-line-strong: #7C879B;
+  --color-line-strong: #768197;
 
   /* Action: carbon-copy blue */
   --color-accent: #2347C8;
@@ -27,7 +27,7 @@
   --color-focus: var(--color-accent);
 
   /* Highlighter: marks the one number that matters */
-  --color-mark: #FFE066;
+  --color-mark: #FFD43B;
 
   /* Outcomes (always paired with an icon and words) */
   --color-good: #18703F;
@@ -70,7 +70,7 @@
     --color-accent-ink: #0E1630;
     --color-accent-soft: #22305A;
 
-    --color-mark: #7A6200;
+    --color-mark: #94600A;
 
     --color-good: #6FD39A;
     --color-good-soft: #163626;

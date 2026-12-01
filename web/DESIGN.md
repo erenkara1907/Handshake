@@ -23,12 +23,12 @@ Strategy: Restrained. Neutrals plus one action colour (carbon blue), one highlig
 | `ink` | #15203A | #EDF1F7 | Body text, headings |
 | `muted` | #4B5670 | #A9B3C5 | Secondary text, help, meta |
 | `line` | #D3D9E2 | #2F3A50 | Decorative dividers and card edges (not relied on for meaning) |
-| `line-strong` | #7C879B | #7D889D | Control borders, progress track edge, stub perforation (3:1) |
+| `line-strong` | #768197 | #7D889D | Control borders, progress track edge, stub perforation (3:1) |
 | `accent` | #2347C8 | #8FA8FF | Primary action, links, progress fill, focus ring |
 | `accent-hover` | #1A39A8 | #B0C2FF | Primary button hover |
 | `accent-ink` | #FFFFFF | #0E1630 | Text on `accent` |
 | `accent-soft` | #E3E9FB | #22305A | Quiet button hover, selected backgrounds |
-| `mark` | #FFE066 | #7A6200 | Highlighter behind ink: current nav item, key number, selection |
+| `mark` | #FFD43B | #94600A | Highlighter behind ink: current nav item, key number, selection (amber in dark, not olive) |
 | `good` / `good-soft` | #18703F / #DDF1E4 | #6FD39A / #163626 | Deal closed, ready |
 | `bad` / `bad-soft` / `bad-ink` | #B3262E / #FBE3E3 / #FFFFFF | #FF8F8F / #3D1C20 / #2A0A0D | No deal, errors, destructive |
 | `warn` / `warn-soft` | #8A5300 / #FCEBC9 | #F2C062 / #3A2C10 | Rate limits, low confidence |
@@ -40,50 +40,17 @@ Dark mode follows `prefers-color-scheme`; the light theme's ink becomes the dark
 
 ### Contrast (WCAG 2.x, computed; asserted by `src/styles/contrast.test.ts`)
 
-Minimum 4.5 for text, 3.0 for UI parts (borders, focus, bar fills).
+Minimum 4.5 for text, 3.0 for UI parts (borders, focus, bar fills). The test derives the pairs from the token names instead of a hand-kept list, and checks each one in both themes:
 
-| Pair | Min | Light | Dark |
-|---|---|---|---|
-| ink on surface | 4.5 | 14.67 | 15.65 |
-| ink on surface-raised | 4.5 | 16.16 | 13.87 |
-| ink on surface-sunken | 4.5 | 13.14 | 16.66 |
-| muted on surface | 4.5 | 6.65 | 8.40 |
-| muted on surface-raised | 4.5 | 7.33 | 7.44 |
-| muted on surface-sunken | 4.5 | 5.96 | 8.94 |
-| accent on surface | 4.5 | 6.79 | 7.78 |
-| accent on surface-raised | 4.5 | 7.48 | 6.90 |
-| accent-ink on accent | 4.5 | 7.48 | 7.83 |
-| accent-ink on accent-hover | 4.5 | 9.57 | 10.21 |
-| accent on accent-soft | 4.5 | 6.17 | 5.62 |
-| ink on accent-soft | 4.5 | 13.32 | 11.31 |
-| ink on mark | 4.5 | 12.39 | 5.18 |
-| good on surface-raised | 4.5 | 6.13 | 8.58 |
-| good on good-soft | 4.5 | 5.19 | 7.21 |
-| bad on surface-raised | 4.5 | 6.49 | 7.17 |
-| bad on bad-soft | 4.5 | 5.32 | 6.91 |
-| bad-ink on bad | 4.5 | 6.49 | 8.35 |
-| warn on surface-raised | 4.5 | 6.33 | 9.35 |
-| warn on warn-soft | 4.5 | 5.38 | 8.07 |
-| info on surface-raised | 4.5 | 6.97 | 7.66 |
-| info on info-soft | 4.5 | 5.76 | 6.61 |
-| ink on good / bad / warn / info-soft | 4.5 | 13.23 to 13.75 | 11.65 to 13.37 |
-| buyer on surface | 4.5 | 5.57 | 9.00 |
-| buyer on surface-raised | 4.5 | 6.14 | 7.98 |
-| seller on surface | 4.5 | 6.09 | 8.42 |
-| seller on surface-raised | 4.5 | 6.71 | 7.46 |
-| ink on buyer-soft | 4.5 | 13.75 | 12.26 |
-| ink on seller-soft | 4.5 | 13.11 | 13.37 |
-| muted on buyer-soft | 4.5 | 6.24 | 6.58 |
-| muted on seller-soft | 4.5 | 5.95 | 7.18 |
-| line-strong on surface | 3.0 | 3.29 | 4.97 |
-| line-strong on surface-raised | 3.0 | 3.62 | 4.40 |
-| focus on surface | 3.0 | 6.79 | 7.78 |
-| focus on surface-raised | 3.0 | 7.48 | 6.90 |
-| accent fill on surface-sunken (progress) | 3.0 | 6.08 | 8.28 |
-| buyer fill on surface-sunken | 3.0 | 4.99 | 9.58 |
-| seller fill on surface-sunken | 3.0 | 5.45 | 8.96 |
+- every text colour (`ink`, `muted`, `accent`, `good`, `bad`, `warn`, `info`, `buyer`, `seller`) on every paper (`surface`, `surface-raised`, `surface-sunken`), at 4.5 (this also covers bar fills on `surface-sunken` at 3.0);
+- `X` on `X-soft`, and `ink` and `muted` on every `-soft` token;
+- `X-ink` on `X` and on `X-hover` when it exists (`accent-ink`, `bad-ink`);
+- `ink` on `mark`;
+- `line-strong` and `focus` on every paper, at 3.0.
 
-Any new text/background pair goes into `PAIRS` in `contrast.test.ts` first. `line` is decorative only; never use it as the only edge of a control.
+A colour token that none of these rules reaches fails the test unless it is listed as decorative (`line`, `scrim`). Naming a new token by these conventions is what puts it under test; a pair outside the conventions needs a rule in the test first. `line` is decorative only; never use it as the only edge of a control.
+
+`public/favicon.svg` repeats the light `buyer` and `seller` hex values because a favicon cannot read CSS tokens; it sits outside the colour-literal test, so update it by hand when those tokens change.
 
 ## Type
 
