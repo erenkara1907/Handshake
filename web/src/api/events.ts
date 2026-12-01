@@ -1,3 +1,4 @@
+import { isDemo } from '../demo/mode'
 import { api } from './client'
 import type { SweepDetail, SweepEventMap, SweepEventName, SweepStatus } from './types'
 
@@ -32,6 +33,18 @@ function isRunning(status: SweepStatus): boolean {
   return status === 'running'
 }
 
+/** Demo build: no stream and no polling, just the one recorded snapshot. */
+function snapshotOnce(id: string, handlers: SweepHandlers, fetchSweep: (id: string) => Promise<SweepDetail>) {
+  let isStopped = false
+  fetchSweep(id).then(
+    (detail) => !isStopped && handlers.snapshot?.(detail),
+    (error: unknown) => !isStopped && handlers.onError?.(error),
+  )
+  return () => {
+    isStopped = true
+  }
+}
+
 /**
  * Streams a sweep's events. Closes itself when the sweep ends, and falls back to
  * polling `sweep(id)` after two stream errors in a row. Returns the unsubscribe.
@@ -41,8 +54,9 @@ export function subscribeToSweep(
   handlers: SweepHandlers,
   deps: SubscribeDeps = {},
 ): () => void {
-  const Source = deps.EventSource ?? EventSource
   const fetchSweep = deps.sweep ?? api.sweep
+  if (isDemo()) return snapshotOnce(id, handlers, fetchSweep)
+  const Source = deps.EventSource ?? EventSource
   const source = new Source(`/api/sweeps/${encodeURIComponent(id)}/events`)
   let isStopped = false
   let errorCount = 0

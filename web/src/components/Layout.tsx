@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { DemoBanner } from '../demo/DemoBanner'
+import { isDemo } from '../demo/mode'
 import { BrandMark } from './BrandMark'
 import { buttonClass } from './buttonClass'
 import './Layout.css'
@@ -30,10 +32,12 @@ function useFocusMainOnRouteChange(pathname: string) {
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const mainRef = useFocusMainOnRouteChange(pathname)
+  const isDemoBuild = isDemo()
   return (
     <div className="shell">
       <a className="skip-link" href={`#${MAIN_ID}`}>Skip to content</a>
       <header className="shell__header">
+        {isDemoBuild && <DemoBanner />}
         <div className="shell__bar">
           <Link to="/" className="brand">
             <BrandMark />
@@ -61,7 +65,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="shell__footer">
         <div className="shell__footer-inner">
           <p>{HONESTY_NOTE}</p>
-          <p className="shell__footer-quiet">Runs on this computer only. Your API key stays in the .env file.</p>
+          {!isDemoBuild && (
+            <p className="shell__footer-quiet">Runs on this computer only. Your API key stays in the .env file.</p>
+          )}
         </div>
       </footer>
     </div>

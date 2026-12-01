@@ -9,6 +9,7 @@ import type {
   SweepDetail,
   SweepMeta,
 } from './types'
+import { demoFetch } from '../demo/demoFetch'
 
 const API_PREFIX = '/api'
 const CLIENT_HEADER = 'X-Handshake-Client'
@@ -127,4 +128,8 @@ export function createApi(fetchImpl: FetchImpl = (...args) => fetch(...args)) {
 
 export type Api = ReturnType<typeof createApi>
 
-export const api: Api = createApi()
+/**
+ * The demo build answers from recorded sample replies and never reaches a server. MODE is
+ * compared inline (not via isDemo) so the normal build folds it and drops the sample data.
+ */
+export const api: Api = createApi(import.meta.env.MODE === 'demo' ? demoFetch : undefined)

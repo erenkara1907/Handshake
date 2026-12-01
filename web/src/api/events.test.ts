@@ -189,3 +189,44 @@ describe('unsubscribe', () => {
     expect(handlers.progress).not.toHaveBeenCalled()
   })
 })
+
+describe('demo build', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('opens no stream: it delivers one snapshot and finishes', async () => {
+    vi.stubEnv('MODE', 'demo')
+    const fetchSweep = vi.fn(async () => detail('completed'))
+    const { handlers } = setup(fetchSweep)
+    await vi.runAllTimersAsync()
+    expect(FakeEventSource.instances).toHaveLength(0)
+    expect(fetchSweep).toHaveBeenCalledTimes(1)
+    expect(handlers.snapshot).toHaveBeenCalledTimes(1)
+    expect(handlers.snapshot).toHaveBeenCalledWith(detail('completed'))
+  })
+
+  it('never polls, even for a sweep that says it is running', async () => {
+    vi.stubEnv('MODE', 'demo')
+    const { fetchSweep } = setup()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(FakeEventSource.instances).toHaveLength(0)
+    expect(fetchSweep).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a failed snapshot through onError', async () => {
+    vi.stubEnv('MODE', 'demo')
+    const { handlers } = setup(vi.fn(async () => Promise.reject(new Error('gone'))))
+    await vi.runAllTimersAsync()
+    expect(handlers.onError).toHaveBeenCalledTimes(1)
+    expect(handlers.snapshot).not.toHaveBeenCalled()
+  })
+
+  it('delivers nothing after unsubscribing', async () => {
+    vi.stubEnv('MODE', 'demo')
+    const { handlers, stop } = setup(vi.fn(async () => detail('completed')))
+    stop()
+    await vi.runAllTimersAsync()
+    expect(handlers.snapshot).not.toHaveBeenCalled()
+  })
+})

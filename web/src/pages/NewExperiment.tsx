@@ -3,7 +3,9 @@ import { api } from '../api/client'
 import { buttonClass } from '../components/buttonClass'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
+import { Notice } from '../components/Notice'
 import { Spinner } from '../components/Spinner'
+import { isDemo } from '../demo/mode'
 import { providerGroups } from '../features/start/providers'
 import { StartFlow } from '../features/start/StartFlow'
 import { useResource } from '../lib/useResource'
@@ -42,6 +44,12 @@ export function NewExperiment() {
         <h1>New experiment</h1>
         <p className="page__lead">Pick the AIs, choose how many negotiations to run, check the plan, then start.</p>
       </header>
+      {isDemo() && (
+        <Notice title="Demo">
+          This demo cannot start experiments. You can walk through the steps; to run one, install Handshake on your
+          computer.
+        </Notice>
+      )}
       <CatalogBody />
     </div>
   )

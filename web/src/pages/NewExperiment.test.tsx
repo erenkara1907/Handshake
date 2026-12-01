@@ -1,8 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
 import { CATALOG, cont, renderStart, STATUS, step } from '../test/startFlowHarness'
+import { DEMO_WRITE_DETAIL } from '../demo/mode'
 import { NewExperiment } from './NewExperiment'
 
 const mockApi = vi.hoisted(() => ({ status: vi.fn(), models: vi.fn(), startSweep: vi.fn() }))
@@ -100,5 +101,36 @@ describe('NewExperiment: accessibility', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     const steps = screen.getByRole('list', { name: /steps/i })
     expect(within(steps).getByText(/pick the ais/i).closest('li')).toHaveAttribute('aria-current', 'step')
+  })
+})
+
+describe('NewExperiment in the demo build', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('says up front that starting is turned off in the demo', async () => {
+    vi.stubEnv('MODE', 'demo')
+    renderStart(mockApi)
+    await step(/pick the ais/i)
+    expect(screen.getByText(/this demo cannot start experiments/i)).toBeInTheDocument()
+  })
+
+  it('shows the plain reason when Start is pressed and the demo refuses it', async () => {
+    vi.stubEnv('MODE', 'demo')
+    mockApi.startSweep.mockRejectedValue(new ApiError(403, DEMO_WRITE_DETAIL))
+    const user = renderStart(mockApi)
+    await step(/pick the ais/i)
+    await user.click(screen.getByRole('checkbox', { name: /llama3\.2:3b/ }))
+    await user.click(cont())
+    await user.click(cont())
+    await user.click(screen.getByRole('button', { name: 'Start the experiment' }))
+    expect(await screen.findByText(DEMO_WRITE_DETAIL)).toBeInTheDocument()
+  })
+
+  it('shows no demo note in the normal build', async () => {
+    renderStart(mockApi)
+    await step(/pick the ais/i)
+    expect(screen.queryByText(/this demo cannot start experiments/i)).toBeNull()
   })
 })

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
 import type { ApiStatus } from '../api/types'
 import { Settings } from './Settings'
@@ -73,5 +73,25 @@ describe('Settings', () => {
     )
     expect(screen.getByRole('status')).toHaveTextContent(/checking/i)
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+  })
+})
+
+describe('Settings in the demo build', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('explains the demo instead of checking Ollama and Groq', () => {
+    vi.stubEnv('MODE', 'demo')
+    render(
+      <MemoryRouter>
+        <Settings />
+      </MemoryRouter>,
+    )
+    expect(mockApi.status).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+    expect(document.body).toHaveTextContent(/sample data/i)
+    expect(document.body).toHaveTextContent(/nothing here talks to Ollama or Groq/i)
+    expect(screen.queryByText('Ready')).toBeNull()
   })
 })

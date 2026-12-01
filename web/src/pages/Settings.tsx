@@ -8,6 +8,7 @@ import { Card } from '../components/Card'
 import { CodeText } from '../components/CodeText'
 import { ErrorState } from '../components/ErrorState'
 import { Notice } from '../components/Notice'
+import { isDemo, REPO_URL } from '../demo/mode'
 import { Spinner } from '../components/Spinner'
 import { useResource } from '../lib/useResource'
 import { usePageTitle } from './usePageTitle'
@@ -77,8 +78,33 @@ function SettingsBody() {
   return <Requirements status={resource.data} onCheckAgain={reload} />
 }
 
+function DemoSettings() {
+  return (
+    <Card title="This is a demo">
+      <p>
+        Everything here is sample data, made up to show the pages. Nothing here talks to Ollama or Groq, needs an
+        API key or spends anything.
+      </p>
+      <p>
+        To run real experiments, install Handshake on your computer and follow the setup in the{' '}
+        <a href={REPO_URL} rel="noreferrer">README</a>.
+      </p>
+    </Card>
+  )
+}
+
 export function Settings() {
   usePageTitle('Settings')
+  if (isDemo()) {
+    return (
+      <div className="page">
+        <header className="page__header">
+          <h1>Settings</h1>
+        </header>
+        <DemoSettings />
+      </div>
+    )
+  }
   return (
     <div className="page">
       <header className="page__header">
