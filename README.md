@@ -5,6 +5,14 @@ Two LLM agents built on different frameworks (a Google ADK buyer and a Pydantic 
 <!-- PLACEHOLDER: demo GIF of the web app. No file exists yet. -->
 *GIF coming*
 
+## Live demo
+
+DEMO_URL_PLACEHOLDER
+
+A read-only build of the web app with **sample data**. It shows the pages (experiment list, results, replays) for two made-up experiments: one finished, with every outcome, and one stopped part way. It is not real model output, it has no server behind it, and nothing in it runs a negotiation, calls an AI or spends any API quota. Start, stop, resume and delete are refused with a note. To run real experiments, install Handshake as below.
+
+The demo is built with `cd web && npm run build:demo` (output `web/dist-demo/`, hosting config in `vercel.json`). Its data, `web/src/demo/demo-data.json`, is recorded from the real API by `uv run python web/scripts/export_demo.py`; a test fails if it drifts from what the backend serves.
+
 ## Install and run
 
 Not published to PyPI. Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
@@ -48,7 +56,7 @@ Developing the front end (React, Vite, TypeScript; Node `^22.22.2`, `^24.15.0` o
 ```
 uv run handshake web --no-open --dev-origin http://localhost:5173   # API on 8000, allows the Vite page
 cd web && npm run dev                                               # http://localhost:5173, proxies the API
-cd web && npm run typecheck && npm test && npm run build            # what CI runs for the front end
+cd web && npm run typecheck && npm test && npm run build && npm run build:demo   # what CI runs for the front end
 ```
 
 `web/scripts/` holds the screenshot and demo-data tools (`build_demo.py` writes synthetic experiments with no API key, `screenshots.mjs` captures every route in light, dark and 375 px width); see `docs/web-app-screenshots.md` for how to run them and what the last pass found.
