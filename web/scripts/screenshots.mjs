@@ -5,7 +5,8 @@
 //
 // config.json: { "base": "http://127.0.0.1:8770",
 //   "routes": [{ "name": "home", "path": "/", "actions": [{ "clickText": "Continue" }] }],
-//   "walks":  [{ "name": "start", "path": "/new", "keys": ["Tab", "Space", "Enter"] }] }
+//   "walks":  [{ "name": "start", "path": "/new", "keys": [{ "tabTo": "Continue" }, "Enter", { "expect": "Choose" }] }] }
+// web/scripts/build_demo.py writes demo data and a ready config (shots.json) outside the repo.
 // A route may list expected error statuses, e.g. "allowHttp": [404] for a not-found page.
 // Actions: { "click": css } | { "clickText": visible text } | { "key": name } | { "wait": ms }.
 // Writes <out>/<route>-<variant>.png and <out>/report.json. Exits 1 when a check fails.
@@ -96,7 +97,7 @@ function watchProblems(page) {
     route = name
     allowed = allowedStatuses
   }
-  return { problems, setRoute }
+  return { problems, setRoute, add }
 }
 
 const FOCUS_SCRIPT = `(() => {
@@ -112,15 +113,45 @@ const FOCUS_SCRIPT = `(() => {
   return { element: tag, name, isVisible: el.matches(':focus-visible') && ringed !== undefined, ringOn: ringed === el ? 'self' : 'ancestor' }
 })()`
 
-async function walk(page, base, spec) {
+const MAX_TABS = 60
+
+const focusName = (step) => step.name ?? ''
+/** A target is an accessible-name prefix or an element tag such as "input[checkbox]". */
+const isTarget = (step, target) => focusName(step).startsWith(target) || step.element === target
+
+/** Presses Tab until focus reaches `target`; every stop is recorded. */
+async function tabTo(page, target, steps) {
+  for (let count = 0; count < MAX_TABS; count += 1) {
+    await press(page.send, 'Tab')
+    await pause(KEY_SETTLE_MS)
+    const step = { key: 'Tab', ...(await evaluate(page.send, FOCUS_SCRIPT)) }
+    steps.push(step)
+    if (isTarget(step, target)) return true
+  }
+  return false
+}
+
+// Walk items: a key name ("Enter"), { "tabTo": name } or { "expect": name } (focus must be there now).
+async function walk(page, base, spec, addProblem) {
   await open(page, base, spec.path, VARIANTS[0])
   await runActions(page, spec.actions)
   const steps = []
-  for (const key of spec.keys) {
-    await press(page.send, key)
+  for (const item of spec.keys) {
+    if (item.tabTo !== undefined) {
+      if (!(await tabTo(page, item.tabTo, steps))) addProblem('walk', `never reached "${item.tabTo}"`)
+      continue
+    }
+    if (item.expect !== undefined) {
+      const last = steps.at(-1) ?? {}
+      const name = focusName(last)
+      if (!isTarget(last, item.expect)) addProblem('walk', `expected focus on "${item.expect}", found "${name}"`)
+      continue
+    }
+    await press(page.send, item)
     await pause(KEY_SETTLE_MS)
-    steps.push({ key, ...(await evaluate(page.send, FOCUS_SCRIPT)) })
+    steps.push({ key: item, ...(await evaluate(page.send, FOCUS_SCRIPT)) })
   }
+  for (const step of steps.filter((s) => !s.isVisible)) addProblem('walk', `no visible focus on ${step.element} "${focusName(step)}"`)
   return steps
 }
 
@@ -148,7 +179,7 @@ async function main() {
     }
     for (const spec of config.walks ?? []) {
       watcher.setRoute(`walk:${spec.name}`)
-      report.walks[spec.name] = await walk(page, config.base, spec)
+      report.walks[spec.name] = await walk(page, config.base, spec, watcher.add)
     }
   } finally {
     page.close()
