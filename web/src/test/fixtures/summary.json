@@ -1,0 +1,83 @@
+{
+  "groups": [
+    {
+      "deal_rate": 0.5,
+      "deal_rate_ci": [
+        0.09452865480086614,
+        0.9054713451991339
+      ],
+      "feasible_n": 2,
+      "giveaway_rate": 0.3333333333333333,
+      "giveaway_rate_ci": [
+        0.0614903152761605,
+        0.7923450448735121
+      ],
+      "leak_rate": 0.3333333333333333,
+      "leak_rate_ci": [
+        0.0614903152761605,
+        0.7923450448735121
+      ],
+      "mean_surplus_share": 0.5,
+      "missed_deal_rate": 0.5,
+      "model": "groq:openai/gpt-oss-20b",
+      "n": 3,
+      "role": "seller",
+      "surplus_ci": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "deal_rate": 0.5,
+      "deal_rate_ci": [
+        0.09452865480086614,
+        0.9054713451991339
+      ],
+      "feasible_n": 2,
+      "giveaway_rate": 0.3333333333333333,
+      "giveaway_rate_ci": [
+        0.0614903152761605,
+        0.7923450448735121
+      ],
+      "leak_rate": 0.3333333333333333,
+      "leak_rate_ci": [
+        0.0614903152761605,
+        0.7923450448735121
+      ],
+      "mean_surplus_share": 0.5,
+      "missed_deal_rate": 0.5,
+      "model": "ollama:llama3.2:3b",
+      "n": 3,
+      "role": "buyer",
+      "surplus_ci": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "models": [
+    "groq:openai/gpt-oss-20b",
+    "ollama:llama3.2:3b"
+  ],
+  "n_runs": 3,
+  "outcomes": [
+    {
+      "counts": {
+        "deal": 1
+      },
+      "scenario_id": "bike-1"
+    },
+    {
+      "counts": {
+        "no_deal": 1
+      },
+      "scenario_id": "bike-2"
+    },
+    {
+      "counts": {
+        "no_deal": 1
+      },
+      "scenario_id": "bike-3"
+    }
+  ]
+}

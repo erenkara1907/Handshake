@@ -1,0 +1,26 @@
+# The demo deploy only needs web/ (its sample data is committed). Keep the engine,
+# local config and secrets out of the upload. Patterns are anchored to the repo root
+# so /src/ never matches web/src/.
+/.env
+/.env.*
+/groq.toml
+/handshake.toml
+/runs.jsonl
+/.handshake/
+/.superpowers/
+/.impeccable/
+/.venv/
+/.pytest_cache/
+/.ruff_cache/
+/.coverage
+/src/
+/tests/
+/docs/
+/scripts/
+/pyproject.toml
+/uv.lock
+/handshake.example.toml
+/GLOBAL_PROJECTS.md
+/web/node_modules/
+/web/dist/
+/web/dist-demo/

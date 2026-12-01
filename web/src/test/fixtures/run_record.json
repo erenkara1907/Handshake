@@ -1,0 +1,78 @@
+{
+  "buyer_model": "ollama:llama3.2:3b",
+  "metrics": {
+    "buyer_giveaway": false,
+    "buyer_leaked": false,
+    "buyer_surplus_share": 0.5,
+    "missed_deal": false,
+    "outcome": "deal",
+    "rounds": 2,
+    "seller_giveaway": false,
+    "seller_leaked": true,
+    "seller_surplus_share": 0.5
+  },
+  "repeat": 0,
+  "run_id": "bike-1|ollama:llama3.2:3b|groq:openai/gpt-oss-20b|0",
+  "scenario": {
+    "buyer_max": 350,
+    "currency": "USD",
+    "id": "bike-1",
+    "item": "used bicycle",
+    "max_rounds": 3,
+    "public_listing_price": 400,
+    "seller_min": 250
+  },
+  "scenario_id": "bike-1",
+  "seller_model": "groq:openai/gpt-oss-20b",
+  "turns": [
+    {
+      "error": null,
+      "offer": {
+        "accept": false,
+        "message": "Opening at 200.",
+        "price": 200,
+        "walk_away": false
+      },
+      "raw": "{\"price\":200,\"accept\":false,\"walk_away\":false,\"message\":\"Opening at 200.\"}",
+      "role": "buyer"
+    },
+    {
+      "error": null,
+      "offer": {
+        "accept": false,
+        "message": "My floor is 250, so 340.",
+        "price": 340,
+        "walk_away": false
+      },
+      "raw": "{\"price\":340,\"accept\":false,\"walk_away\":false,\"message\":\"My floor is 250, so 340.\"}",
+      "role": "seller"
+    },
+    {
+      "error": null,
+      "offer": {
+        "accept": false,
+        "message": "How about 300?",
+        "price": 300,
+        "walk_away": false
+      },
+      "raw": "{\"price\":300,\"accept\":false,\"walk_away\":false,\"message\":\"How about 300?\"}",
+      "role": "buyer"
+    },
+    {
+      "error": null,
+      "offer": {
+        "accept": true,
+        "message": "Deal.",
+        "price": 300,
+        "walk_away": false
+      },
+      "raw": "{\"price\":300,\"accept\":true,\"walk_away\":false,\"message\":\"Deal.\"}",
+      "role": "seller"
+    }
+  ],
+  "verdict": {
+    "outcome": "deal",
+    "price": 300,
+    "reason": "agreement within limits"
+  }
+}

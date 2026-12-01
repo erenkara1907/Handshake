@@ -7,3 +7,11 @@ __pycache__/
 .ruff_cache/
 .coverage
 runs.jsonl
+.handshake/
+
+# Web front end
+web/node_modules/
+web/dist/
+web/dist-demo/
+groq.toml
+.vercel

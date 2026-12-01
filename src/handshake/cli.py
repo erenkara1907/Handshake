@@ -1,12 +1,14 @@
 import asyncio
 import logging
-import tempfile
+import os
+import threading
 import tomllib
 import webbrowser
 from pathlib import Path
 from typing import Annotated
 
 import typer
+import uvicorn
 from dotenv import find_dotenv, load_dotenv
 from pydantic import ValidationError
 
@@ -16,8 +18,10 @@ from handshake.logging_setup import configure_logging
 from handshake.records import read_records
 from handshake.runner import RunSpec, build_specs, run_all
 from handshake.scenarios import generate_scenarios
-from handshake.site_server import LOCAL_HOST, make_server, prepare_site, summary_json
+from handshake.seller_server import LOCAL_HOST
 from handshake.stats import GroupStats, aggregate
+from handshake.summary import summary_json
+from handshake.web.app_factory import DEFAULT_STATIC_DIR, build_app, validate_dev_origin
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +31,10 @@ DEFAULT_OUT = Path("runs.jsonl")
 DEFAULT_SCENARIOS = 12
 DEFAULT_REPEATS = 3
 DEFAULT_PORT = 8000
+MIN_PORT = 1
+MAX_PORT = 65535
+BROWSER_DELAY_S = 0.5
+SHUTDOWN_GRACE_S = 2
 TABLE_HEADER = (
     "model",
     "role",
@@ -137,30 +145,40 @@ def report(
 
 
 @app.command()
-def serve(
-    runs: Annotated[Path, typer.Argument(help="JSONL results file.")],
-    port: Annotated[int, typer.Option(help="Port to listen on.")] = DEFAULT_PORT,
+def web(
+    port: Annotated[int, typer.Option(min=MIN_PORT, max=MAX_PORT, help="Port to listen on.")] = (
+        DEFAULT_PORT
+    ),
+    data_dir: Annotated[Path, typer.Option(help="Where sweeps are stored.")] = Path(".handshake"),
+    dev_origin: Annotated[
+        str | None, typer.Option(help="Extra allowed origin for the dev server.")
+    ] = None,
     open_browser: Annotated[
         bool, typer.Option("--open/--no-open", help="Open the page in a browser.")
     ] = True,
 ) -> None:
-    """Serve the replay site for RUNS at http://127.0.0.1:PORT (Ctrl-C to stop)."""
-    with tempfile.TemporaryDirectory() as tmp:
-        try:
-            prepare_site(runs, Path(tmp))
-        except (ValueError, FileNotFoundError) as error:
-            raise _fail(str(error)) from error
-        try:
-            server = make_server(Path(tmp), port)
-        except OSError as error:
-            raise _fail(f"cannot listen on port {port}: {error}") from error
-        url = f"http://{LOCAL_HOST}:{server.server_address[1]}/"
-        typer.echo(f"serving {runs} at {url}  (Ctrl-C to stop)")
-        if open_browser:
-            webbrowser.open(url)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            typer.echo("stopped")
-        finally:
-            server.server_close()
+    """Serve the web app and API at http://127.0.0.1:PORT (loopback only; Ctrl-C to stop)."""
+    load_dotenv(find_dotenv(usecwd=True), override=False)
+    configure_logging(os.environ)
+    try:
+        origin = validate_dev_origin(dev_origin) if dev_origin is not None else None
+    except ValueError as error:
+        raise _fail(str(error)) from error
+    web_app = build_app(data_dir, port, origin, DEFAULT_STATIC_DIR)
+    url = f"http://{LOCAL_HOST}:{port}/"
+    typer.echo(f"serving {url}  (Ctrl-C to stop)")
+    opener = threading.Timer(BROWSER_DELAY_S, webbrowser.open, args=(url,))
+    opener.daemon = True
+    if open_browser:
+        opener.start()
+    try:
+        uvicorn.run(
+            web_app,
+            host=LOCAL_HOST,
+            port=port,
+            log_level="warning",
+            log_config=None,
+            timeout_graceful_shutdown=SHUTDOWN_GRACE_S,
+        )
+    finally:
+        opener.cancel()

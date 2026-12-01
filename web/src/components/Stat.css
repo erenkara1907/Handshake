@@ -1,0 +1,33 @@
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.stat__label {
+  font-weight: var(--weight-semibold);
+}
+
+.stat__value {
+  justify-self: start;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+}
+
+/* A highlighter stroke across the lower half of the number. */
+.stat__value--marked {
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  background: linear-gradient(transparent 52%, var(--color-mark) 52%, var(--color-mark) 92%, transparent 92%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.stat__explanation {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}

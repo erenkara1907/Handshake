@@ -1,0 +1,80 @@
+/* Replay price chart: offers over turns, limits revealed at the end. */
+
+.price-chart {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.chart-legend li {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.chart-legend__key {
+  width: 1.75rem;
+  height: 0.75rem;
+  overflow: visible;
+}
+
+.price-chart__frame {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.price-chart__svg {
+  display: block;
+  overflow: visible;
+}
+
+.chart__grid { stroke: var(--color-line); stroke-width: 1; }
+.chart__tick,
+.chart__axis-name { fill: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.chart__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart__line--buyer { stroke: var(--color-buyer); }
+.chart__line--seller { stroke: var(--color-seller); stroke-dasharray: 6 4; }
+.chart__marker { stroke: var(--color-surface-raised); stroke-width: 2; }
+.chart__marker--buyer { fill: var(--color-buyer); }
+.chart__marker--seller { fill: var(--color-seller); }
+.chart__zone { fill: var(--color-surface-sunken); }
+.chart__limit { stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; }
+.chart__limit--buyer { stroke: var(--color-buyer); }
+.chart__limit--seller { stroke: var(--color-seller); }
+
+.chart__series-label {
+  fill: var(--color-ink);
+  font-weight: var(--weight-semibold);
+  paint-order: stroke;
+  stroke: var(--color-surface-raised);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.chart__series-label { font-size: var(--text-sm); }
+
+.price-chart__note {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.chart__limit-tick {
+  fill: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}

@@ -19,7 +19,7 @@ class ConfigError(Exception):
 
 
 class ModelConfig(BaseModel):
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     provider: Literal["ollama", "groq"]
     model: str

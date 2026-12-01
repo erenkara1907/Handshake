@@ -91,3 +91,11 @@ def test_configure_logging_silences_adk_experimental_warnings(clean_root_logging
         warnings.warn("something else entirely", UserWarning, stacklevel=1)
 
     assert [str(w.message) for w in caught] == ["something else entirely"]
+
+
+def test_importing_logging_setup_does_not_import_the_web_package() -> None:
+    import subprocess
+    import sys
+
+    code = "import sys, handshake.logging_setup; assert 'handshake.web' not in sys.modules"
+    subprocess.run([sys.executable, "-c", code], check=True)
