@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import type { SweepDetail, SweepStatus } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
-import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Notice } from '../../components/Notice'
 import { ProgressBar } from '../../components/ProgressBar'
 import { ActivityFeed } from './ActivityFeed'
@@ -16,7 +14,6 @@ interface LiveProgressProps {
   isStalled: boolean
   onStatus: (status: SweepStatus) => void
   onResumed: () => void
-  onDeleted: () => void
 }
 
 function nowLine(detail: SweepDetail, isStopping: boolean): string {
@@ -25,14 +22,14 @@ function nowLine(detail: SweepDetail, isStopping: boolean): string {
   return 'Negotiations are in progress.'
 }
 
-export function LiveProgress({ detail, isStalled, onStatus, onResumed, onDeleted }: LiveProgressProps) {
-  const [isConfirming, setIsConfirming] = useState(false)
-  const actions = useSweepActions(detail.id, { onStatus, onResumed, onDeleted })
+/** Progress while running, or how far a stopped or interrupted experiment got (with Resume). */
+export function LiveProgress({ detail, isStalled, onStatus, onResumed }: LiveProgressProps) {
+  const actions = useSweepActions(detail.id, { onStatus, onResumed, onDeleted: () => undefined })
   const isRunning = detail.status === 'running'
   const isStopping = isRunning && (actions.isStopRequested || actions.pending === 'stop')
   const canResume = detail.status === 'stopped' || detail.status === 'interrupted'
   const { failed } = detail.progress
-  const hasStepError = actions.error !== null && !isConfirming
+  const hasStepError = actions.error !== null
 
   return (
     <Card title={isRunning ? 'Progress' : 'How far it got'}>
@@ -62,36 +59,13 @@ export function LiveProgress({ detail, isStalled, onStatus, onResumed, onDeleted
           </Button>
         )}
         {canResume && (
-          <Button isLoading={actions.pending === 'resume'} loadingLabel="Resuming..." onClick={() => void actions.resume()}>
+          <Button variant="primary" isLoading={actions.pending === 'resume'} loadingLabel="Resuming..." onClick={() => void actions.resume()}>
             Resume
-          </Button>
-        )}
-        {!isRunning && (
-          <Button variant="secondary" onClick={() => {
-              actions.clearError()
-              setIsConfirming(true)
-            }}>
-            Delete experiment
           </Button>
         )}
       </div>
       <h3 className="live__subheading">Activity</h3>
       <ActivityFeed notices={detail.notices} />
-      <ConfirmDialog
-        isOpen={isConfirming}
-        title="Delete this experiment?"
-        description="Its settings, results and every negotiation are removed for good. This cannot be undone."
-        confirmLabel="Delete experiment"
-        cancelLabel="Keep it"
-        isBusy={actions.pending === 'delete'}
-        busyLabel="Deleting..."
-        error={actions.error ?? undefined}
-        onConfirm={() => void actions.remove()}
-        onCancel={() => {
-          actions.clearError()
-          setIsConfirming(false)
-        }}
-      />
     </Card>
   )
 }
