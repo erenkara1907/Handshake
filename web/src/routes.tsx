@@ -4,7 +4,8 @@ import { Home } from './pages/Home'
 import { NewExperiment } from './pages/NewExperiment'
 import { Experiment } from './pages/Experiment'
 import { Experiments } from './pages/Experiments'
-import { NotFoundPage, ReplayPage } from './pages/RoutePages'
+import { NotFoundPage } from './pages/RoutePages'
+import { Replay } from './pages/Replay'
 import { Settings } from './pages/Settings'
 import { StyleguidePage } from './pages/StyleguidePage'
 
@@ -24,7 +25,7 @@ export function AppRoutes() {
         <Route path="new" element={<NewExperiment />} />
         <Route path="experiments" element={<Experiments />} />
         <Route path="experiments/:id" element={<Experiment />} />
-        <Route path="experiments/:id/runs/:runId" element={<ReplayPage />} />
+        <Route path="experiments/:id/runs/:runId" element={<Replay />} />
         <Route path="settings" element={<Settings />} />
         <Route path="styleguide" element={<StyleguidePage />} />
         <Route path="*" element={<NotFoundPage />} />

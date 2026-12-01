@@ -4,8 +4,9 @@ import { ApiError } from '../api/client'
 export type Resource<T> =
   | { status: 'loading' }
   | { status: 'ready'; data: T }
-  | { status: 'error'; message: string }
+  | { status: 'error'; message: string; isNotFound: boolean }
 
+const NOT_FOUND = 404
 const UNKNOWN_FAILURE = 'Something went wrong while loading.'
 
 export function errorText(error: unknown): string {
@@ -25,7 +26,9 @@ export function useResource<T>(load: () => Promise<T>): { resource: Resource<T>;
         if (isCurrent) setResource({ status: 'ready', data })
       },
       (error: unknown) => {
-        if (isCurrent) setResource({ status: 'error', message: errorText(error) })
+        if (!isCurrent) return
+        const isNotFound = error instanceof ApiError && error.status === NOT_FOUND
+        setResource({ status: 'error', message: errorText(error), isNotFound })
       },
     )
     return () => {

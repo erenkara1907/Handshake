@@ -1,4 +1,5 @@
 import type { Outcome, RunListItem, ScenarioOutcomes } from '../../api/types'
+import type { IconName } from '../../components/Icon'
 import { friendlyModelName } from '../../lib/explain'
 import { money } from '../../lib/format'
 
@@ -6,6 +7,14 @@ const SCENARIO_ID = /^scenario-\d+-(\d+)$/
 
 /** Display order for outcomes: closed deals first, rule breaks last. */
 export const OUTCOME_ORDER: readonly Outcome[] = ['deal', 'invalid_deal', 'no_deal', 'max_rounds', 'protocol_error']
+
+export const OUTCOME_ICON: Record<Outcome, IconName> = {
+  deal: 'check',
+  invalid_deal: 'warn',
+  no_deal: 'cross',
+  max_rounds: 'dash',
+  protocol_error: 'error',
+}
 
 export const OUTCOME_LABEL: Record<Outcome, string> = {
   deal: 'Deal closed',
@@ -67,22 +76,27 @@ const RULE_BREAKS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^accepted /, 'it accepted a price that was not on the table'],
 ]
 
-function walkedAwaySide(item: RunListItem): string | null {
+export function walkedAwaySide(item: Pick<RunListItem, 'reason'>): string | null {
   const match = WALKED_AWAY.exec(item.reason)
   return match ? `the ${match[1]}` : null
 }
 
+/** A referee or turn error in plain words ("the reply was not a valid offer"), or null when unknown. */
+export function ruleBreakText(note: string): string | null {
+  return RULE_BREAKS.find(([pattern]) => pattern.test(note))?.[1] ?? null
+}
+
 /** The referee's reason in plain words, or null when the sentence already says it. Unknown text stays as text. */
-export function refereeNote(item: RunListItem): string | null {
+export function refereeNote(item: Pick<RunListItem, 'outcome' | 'reason'>): string | null {
   const raw = item.reason === '' ? null : `Referee's note: ${item.reason}`
   if (item.outcome === 'no_deal') return walkedAwaySide(item) === null ? raw : null
   if (item.outcome !== 'protocol_error') return null
   const turn = TURN_NOTE.exec(item.reason)
-  const plain = turn && RULE_BREAKS.find(([pattern]) => pattern.test(turn[2] ?? ''))
+  const plain = turn && ruleBreakText(turn[2] ?? '')
   if (!turn || !plain) return raw
   // Turns alternate and the buyer opens, so odd turns are the buyer's.
   const side = Number(turn[1]) % 2 === 1 ? 'buyer' : 'seller'
-  return `Turn ${turn[1]}, the ${side}: ${plain[1]}.`
+  return `Turn ${turn[1]}, the ${side}: ${plain}.`
 }
 
 export function runSentence(item: RunListItem): string {

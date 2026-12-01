@@ -1,16 +1,6 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/buttonClass'
 import { PlaceholderPage } from './PlaceholderPage'
-
-export function ReplayPage() {
-  const { runId = '' } = useParams()
-  return (
-    <PlaceholderPage
-      title="Negotiation replay"
-      lead={<>Step through negotiation <span className="text-wrap-anywhere">{runId}</span> offer by offer.</>}
-    />
-  )
-}
 
 export function NotFoundPage() {
   return (

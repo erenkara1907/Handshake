@@ -1,21 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Outcome, RunListItem } from '../../api/types'
+import type { RunListItem } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
-import { Icon, type IconName } from '../../components/Icon'
-import { flagNotes, matches, NO_FILTERS, pairingText, refereeNote, runSentence, type Filters } from './resultsText'
+import { Icon } from '../../components/Icon'
+import { flagNotes, matches, NO_FILTERS, OUTCOME_ICON, pairingText, refereeNote, runSentence, type Filters } from './resultsText'
 import { RunFilters } from './RunFilters'
 
 const PAGE_SIZE = 100
-
-const OUTCOME_ICON: Record<Outcome, IconName> = {
-  deal: 'check',
-  invalid_deal: 'warn',
-  no_deal: 'cross',
-  max_rounds: 'dash',
-  protocol_error: 'error',
-}
 
 function RunRow({ sweepId, item, showTry }: { sweepId: string; item: RunListItem; showTry: boolean }) {
   const flags = flagNotes(item)

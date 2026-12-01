@@ -13,6 +13,7 @@ vi.mock('./api/client', async (importOriginal) => ({
     status: () => new Promise(() => undefined),
     listSweeps: () => new Promise(() => undefined),
     sweep: () => mockSweep(),
+    run: () => new Promise(() => undefined),
   },
 }))
 
